@@ -1,0 +1,133 @@
+{
+  "project": "DATAFIRST",
+  "generated_at_utc": "2026-11-28T19:59:36+00:00",
+  "smoke_run": false,
+  "command": "python -m src.run_experiments",
+  "git_commit": "1eb1c800df6b984ec9a70c6530b5f70946dcb295",
+  "git_working_tree_dirty": true,
+  "dataset": {
+    "source_url": "https://archive.ics.uci.edu/static/public/601/ai4i+2020+predictive+maintenance+dataset.zip",
+    "doi": "10.24432/C5HS5C",
+    "license": "CC BY 4.0",
+    "file": "data/raw/ai4i2020.csv",
+    "sha256": "dc6630cd9b1f0f853922fad78a1b6436570d3f1ec863f1dd5c4340ac56bc8a8e",
+    "rows": 10000,
+    "columns": 14
+  },
+  "split": {
+    "n_total": 10000,
+    "n_train": 8000,
+    "n_test": 2000,
+    "train_positives": 271,
+    "test_positives": 68,
+    "train_positive_rate": 0.033875,
+    "test_positive_rate": 0.034
+  },
+  "split_rules": {
+    "test_size": 0.2,
+    "stratified": true,
+    "random_state": 42,
+    "indices_file": "data/processed/split_indices.npz"
+  },
+  "features": {
+    "numeric": [
+      "Air temperature [K]",
+      "Process temperature [K]",
+      "Rotational speed [rpm]",
+      "Torque [Nm]",
+      "Tool wear [min]"
+    ],
+    "categorical": [
+      "Type"
+    ],
+    "category_levels": [
+      "H",
+      "L",
+      "M"
+    ],
+    "excluded": [
+      "UDI",
+      "Product ID",
+      "TWF",
+      "HDF",
+      "PWF",
+      "OSF",
+      "RNF"
+    ],
+    "model_input_columns": [
+      "Air temperature [K]",
+      "Process temperature [K]",
+      "Rotational speed [rpm]",
+      "Torque [Nm]",
+      "Tool wear [min]",
+      "Type_H",
+      "Type_L",
+      "Type_M"
+    ]
+  },
+  "model": {
+    "type": "RandomForestClassifier",
+    "hyperparameters": {
+      "n_estimators": 300,
+      "max_depth": null,
+      "min_samples_leaf": 1,
+      "class_weight": "balanced_subsample",
+      "n_jobs": -1,
+      "random_state": 42
+    },
+    "decision_threshold": 0.5,
+    "supports_native_nan": true,
+    "model_seed_all_runs": 42
+  },
+  "corruption": {
+    "mechanisms": [
+      "missing",
+      "noise",
+      "combined"
+    ],
+    "missing_definition": "rate = fraction of numeric-feature cells in the training set set to NaN; 5 numeric columns, so rate * 5 * n_train cells",
+    "noise_definition": "level = standard deviation of the added Gaussian noise as a fraction of the feature's own standard deviation in the clean training data; every numeric cell is perturbed",
+    "missing_rates": [
+      0.05,
+      0.1,
+      0.2
+    ],
+    "noise_levels": [
+      0.05,
+      0.1,
+      0.2
+    ],
+    "combined": {
+      "missing_rate": 0.1,
+      "noise_level": 0.1
+    },
+    "corruption_seeds": [
+      101,
+      102,
+      103,
+      104,
+      105
+    ],
+    "values_floored_at_zero": true,
+    "independent_per_column": true
+  },
+  "remediation": {
+    "imputation": "median, fitted on corrupted training data",
+    "outlier_treatment": "clip to [Q1 - 1.5*IQR, Q3 + 1.5*IQR], fitted on corrupted training data",
+    "applied_to_test_set": false,
+    "diagnostic": "Condition A_clip applies the same pipeline to clean training data, to test whether the treatment itself changes performance independently of corruption.",
+    "note": "Test features are only structurally encoded (Type one-hot). The cleaning pipeline is fitted and applied on training data only, so the test set is byte-identical across A, B and C."
+  },
+  "environment": {
+    "python": "3.11.9",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "packages": {
+      "numpy": "2.4.6",
+      "pandas": "3.1.1",
+      "scikit-learn": "1.9.1",
+      "matplotlib": "3.11.2",
+      "jupyterlab": "4.6.6",
+      "ipykernel": "7.4.0"
+    }
+  }
+}
