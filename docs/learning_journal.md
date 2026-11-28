@@ -1,78 +1,229 @@
 # Learning Journal
 
-A running record of what I actually understood at each phase — not a summary of what the
-code does. Entries are written after the discussion for that phase, and unanswered
-questions stay visible until they are answered.
+A running record of what I understand at each phase, written after studying the work rather
+than after building it. Entries mix three things and keep them separate: what the project
+did, what I can now explain, and what I still cannot.
 
-**How to use this file**
+**Rules for this file**
 
 - One section per phase, dated.
-- Separate *what I did* from *what I now understand* from *what I still cannot explain*.
-- Record wrong first intuitions. They are the most useful evidence of progress later.
-- Leave assessment answers out until I have written them myself.
+- Record wrong first intuitions too; they are the best evidence of progress.
+- Do not mark anything as understood until I can explain it without notes.
+- Keep personal assessment notes out of this file. It is intended to be readable by others.
 
 ---
 
-## Phase 1 — Environment and repository initialization
+## Phase 1 — Environment and repository setup
 
 **Date:** 2026-11-28
-**Status:** complete (assessment pending)
+**Status:** implemented; my own study of it is ongoing
 
-### What we did
+### What was built
 
-- Inspected the repository: it was empty apart from an initial commit, with the remote
-  already pointing at GitHub.
-- Confirmed the local toolchain: Python 3.11.9 through pyenv, pip available, internet
-  access working.
-- Created a project-local virtual environment and installed the agreed scientific stack
-  at pinned versions.
-- Created the folder structure, `.gitignore`, `requirements.txt`, `.python-version`,
-  `README.md`, and the first two source files.
-- Registered the environment as a Jupyter kernel named `datafirst`.
-- Ran `src/check_environment.py` to verify the setup end to end.
+- A project-local virtual environment with pinned versions recorded in `requirements.txt`.
+- `.python-version` fixing Python 3.11.9.
+- `src/config.py` as the single source of truth for columns, seeds, split and
+  hyperparameters.
+- `src/check_environment.py` to verify the setup.
+- The folder structure, `.gitignore`, README and documentation scaffolding.
+- A registered Jupyter kernel so notebooks run in the project environment.
 
-### Key ideas I should be able to explain
+### Ideas I should be able to explain
 
-1. **Virtual environment.** A private folder of packages attached to one project. Without
-   it, two projects needing different pandas versions would break each other.
-2. **Pinning versions.** A version number is part of the experiment. If scikit-learn
-   changes a default, an unpinned rerun is a different experiment.
-3. **Single source of truth for settings.** `src/config.py` holds the feature list, seed,
-   split and hyperparameters. Three conditions compared against each other must differ in
-   exactly one thing — the training data — and that is only possible if everything else
-   is defined once.
-4. **Leakage.** `Machine failure` is the OR of `TWF`, `HDF`, `PWF`, `OSF`, `RNF`. Keeping
-   those columns would let the model read the answer off the input. Identifiers (`UDI`,
-   `Product ID`) are excluded for a different reason: they carry no generalisable signal.
-5. **What is committed vs. what is regenerated.** Code, docs and figures are committed.
-   Raw data and derived files are not; they are reproducible from a download script.
+1. Why a virtual environment is necessary, and what breaks without one.
+2. Why a pinned version is part of an experiment, not housekeeping.
+3. Why shared configuration prevents conditions A, B and C from drifting apart.
+4. What leakage is, using `PWF` as the example.
+5. Why raw data is gitignored and figures are not.
 
-### Questions I was asked
+### My notes
 
-1. Why does a virtual environment matter here, and what exactly would go wrong without
-   one?
-   - _Answer:_
+_To be written after working through Module 1 of `docs/project_walkthrough.md`._
 
-2. `Machine failure` is the logical OR of five other columns. What is the model actually
-   learning if those five columns are left in, and why would the resulting test score be
-   meaningless?
-   - _Answer:_
+### Open questions
 
-3. `requirements.txt` lists exact versions. Give one concrete way that an unpinned
-   dependency could change this study's conclusions without anyone editing the
-   experiment.
-   - _Answer:_
+- What exactly is the difference between `venv` and `pyenv`? One manages packages, the other
+  interpreters, but I want to be able to explain it cleanly.
 
-4. *(Practical)* Run `src/check_environment.py`, open `src/config.py`, and explain in your
-   own words what each of the four settings groups (`DROP_COLUMNS`,
-   `NUMERIC_FEATURES` / `CATEGORICAL_FEATURES`, `RANDOM_STATE` / `TEST_SIZE`,
-   `RF_PARAMS`) controls and why it lives in a shared file instead of a notebook.
-   - _Answer:_
+---
 
-### Gaps to close
+## Phase 2 — Dataset acquisition and exploratory analysis
 
-- Filled in after the discussion below.
+**Date:** 2026-11-29
+**Status:** project implemented; study ongoing
 
-### Commit for this phase
+### What the project did
 
-`chore: initialize project environment and repository structure`
+- Downloaded the AI4I 2020 dataset from UCI and verified its SHA-256 checksum.
+- Recorded provenance, license and dimensions in `data/README.md`.
+- Built `src/data_loader.py` to download, validate the schema, select features and persist
+  one stratified split.
+- Produced `notebooks/01_data_exploration.ipynb`.
+- Wrote `docs/data_dictionary.md` from computed values.
+
+### Things worth remembering
+
+- The CSV has a UTF-8 byte-order mark, so it is read with `utf-8-sig`. Otherwise the first
+  column is `\ufeffUDI`.
+- There are no missing values and no duplicate rows, so all damage in this project is
+  injected deliberately.
+- The failure-mode flags reconstruct the target in 9,973 of 10,000 rows. The 27 exceptions
+  are recorded, not explained away.
+- Air temperature and process temperature correlate at about 0.88; speed and torque at
+  about −0.88.
+- `Type` is 60/30/10 (L/M/H), not the 50/30/20 stated in the dataset description.
+
+### My notes
+
+_To be written after Module 2._
+
+---
+
+## Phase 3 — Descriptive statistics and class imbalance
+
+**Date:** 2026-11-29
+
+### What was measured
+
+- Failure rate: 339 of 10,000 (3.39%).
+- Test set: 68 failures, so recall moves in ~1.5 point steps.
+- Coefficients of variation range from 0.7% (air temperature) to 59% (tool wear), which is
+  why noise is scaled per feature.
+- The IQR fence sits at roughly ±2.7 SD for a normal distribution, so it trims about 0.7%
+  of legitimate values.
+
+### My notes
+
+_To be written after Module 2 and 3._
+
+---
+
+## Phase 4 — Reference model
+
+**Date:** 2026-11-29
+
+### What was measured
+
+| Metric | Value |
+|---|---|
+| Accuracy | 0.9805 |
+| Precision | 0.9394 |
+| Recall | 0.4559 |
+| F1 | 0.6139 |
+| ROC-AUC | 0.9657 |
+| Average precision | 0.7803 |
+
+The gap between ROC-AUC and F1 is the thing to explain: the model ranks well, but the 0.5
+threshold produces few alarms.
+
+### My notes
+
+_To be written after Module 4 and 6._
+
+---
+
+## Phase 5 — Controlled corruption
+
+**Date:** 2026-11-29
+
+### What was measured
+
+| Condition | F1 | Recall |
+|---|---|---|
+| Clean | 0.614 | 0.456 |
+| 20% cells missing | 0.359 | 0.227 |
+| 20% noise (fraction of SD) | 0.350 | 0.218 |
+
+Missingness and noise are different quantities: one is a proportion of cells, the other a
+magnitude applied to every cell.
+
+### My notes
+
+_To be written after Module 5._
+
+---
+
+## Phase 6 — Remediation
+
+**Date:** 2026-11-29
+
+### What was measured
+
+- Imputation: F1 0.359 to 0.400 at 20% missing; 0.495 to 0.520 at 10%.
+- Clipping under noise: F1 0.350 to 0.294 at 20%, 0.486 to 0.456 at 10%.
+- Clipping on clean data: F1 0.614 to 0.600, with 387 values clipped.
+
+The negative result is the part I need to be able to defend first.
+
+### My notes
+
+_To be written after Module 5 and the walkthrough's Module 9 questions 19, 27 and 36._
+
+---
+
+## Phase 7 — Comparative evaluation
+
+**Date:** 2026-11-29
+
+### What the comparison supports
+
+1. Damage reduces performance in both mechanisms.
+2. Imputation recovers part of the loss from missingness, more so at higher rates.
+3. Clipping does not recover the loss from noise and costs something on clean data.
+4. Recovery is partial everywhere; no condition returns to the reference.
+
+### What it does not support
+
+- That cleaning is generally beneficial.
+- That any difference is statistically significant.
+- That the result transfers to real sensor data without further work.
+
+### My notes
+
+_To be written after Module 7._
+
+---
+
+## Phase 8 — Literature
+
+**Date:** 2026-11-29
+
+### What was read
+
+- Alam and Shehu (2022), full text. Multi-structure generation for proteins, with training
+  set quality and composition varied deliberately. Effects were metric-specific: quality
+  mattered for long-range contacts, less for short-range.
+- Supporting work on data cascades, imputation comparison, missing-data mechanisms and
+  precision-recall evaluation.
+
+### My notes
+
+_To be written after Module 8, including one paragraph in my own words on how the anchor
+paper relates to this project and how it does not._
+
+---
+
+## Phase 9 — Communication
+
+**Date:** 2026-11-29
+
+### Drafts prepared
+
+- Technical report (`docs/technical_report.md`).
+- Literature review (`references/literature_review.md`).
+- LinkedIn article and post drafts.
+- This journal and the walkthrough.
+
+### My notes
+
+The drafts are a starting point, not my voice yet. Before publication I need to rewrite the
+opening and closing in my own words, and check every claim about my own experience.
+
+---
+
+## Recurring questions to return to
+
+1. Why does recall degrade faster than precision when data gets worse?
+2. Why does the IQR fence flag legitimate values in a normal distribution?
+3. When is a 0.02 change in F1 meaningful, and when is it one test record?
+4. What would make this experiment's conclusion unsafe to transfer to a real factory?

@@ -1,81 +1,337 @@
 # Methodology
 
-A living record of *why* the experiment is built the way it is. Each phase appends a
-section. Observations are kept separate from interpretations; limitations are written
-down as they are noticed, not reconstructed at the end.
+This document describes the study as it was actually run. It was written alongside the
+implementation, and every setting here corresponds to a value in `src/config.py`.
 
 ---
 
-## Phase 1 — Environment and repository initialization
+## 1. Research question
 
-**Date:** 2026-11-28
+**Primary:** can basic data cleansing improve the predictive performance of a machine
+learning model when its training data contains missing values and measurement errors?
 
-### Environment decisions
+**Secondary:**
+
+1. How does missing data affect predictive performance?
+2. How does measurement noise affect predictive performance?
+3. Can simple preprocessing recover lost performance?
+4. Does the severity of corruption influence reliability?
+5. Why can accuracy alone be misleading when predicting rare events?
+
+## 2. Scope
+
+One dataset, one model family, three conditions, one fixed test set. The study isolates
+the effect of *training data quality* by holding everything else constant. It does not
+compare algorithms, tune hyperparameters, or attempt to build a deployable maintenance
+system.
+
+---
+
+## 3. Environment
 
 | Decision | Choice | Reason |
-|----------|--------|--------|
-| Python version | 3.11.9 (pyenv, pinned in `.python-version`) | Available locally, well supported by the scientific stack, and the same version can be recreated later. |
-| Dependency isolation | Project-local virtual environment in `.venv/` | Keeps this project's package versions from affecting other work on the machine, and vice versa. |
-| Dependency pinning | Exact versions in `requirements.txt` | Reproducibility: "pandas 3.x" can behave differently from "pandas 3.1.1". Re-running the project a year later should not silently change results. |
-| Kernel | Registered `datafirst` Jupyter kernel | Notebooks always run with the project environment, not whatever Python the editor happens to find. |
-| Shared settings | `src/config.py` | One definition of the feature set, seed, split and hyperparameters, imported by every notebook. Prevents Condition A, B and C from quietly drifting apart. |
+|---|---|---|
+| Python | 3.11.9, pinned in `.python-version` | Reproducible interpreter |
+| Isolation | project-local `.venv` | No interference with other projects |
+| Pinning | exact versions in `requirements.txt` | A library upgrade is a change to the experiment |
+| Shared settings | `src/config.py` | One definition of features, seeds, split and hyperparameters |
+| Notebook kernel | `datafirst` | Notebooks cannot silently use a different environment |
 
-Installed stack: Python 3.11.9, numpy 2.4.6, pandas 3.1.1, scikit-learn 1.9.1,
-matplotlib 3.11.2, jupyterlab 4.6.6, ipykernel 7.4.0.
+Installed stack: numpy 2.4.6, pandas 3.1.1, scikit-learn 1.9.1, matplotlib 3.11.2,
+jupyterlab 4.6.6, ipykernel 7.4.0.
 
-Nothing outside the agreed stack was added: no frameworks, no database, no cloud
-services, no neural networks.
+No frameworks, databases, cloud services or neural networks are used.
 
-### Why the repository is laid out this way
+---
 
-- **`notebooks/` is for reasoning, `src/` is for reusable definitions.** A notebook that
-  defines its own column list or seed is a future inconsistency. Notebooks import from
-  `config.py` instead.
-- **`data/raw/` is gitignored, `results/figures/` is committed.** Raw data is a
-  downloaded artefact that can be re-fetched and verified; figures are *findings* that
-  should stay readable in the repository and in the README.
-- **`docs/` records process, not just conclusions.** The learning journal and this file
-  are part of the deliverable because the project's purpose is understanding, and
-  because a reader cannot judge a result without knowing the decisions behind it.
+## 4. Dataset
 
-### Dataset handling decision
+AI4I 2020 Predictive Maintenance Dataset, 10,000 synthetic records, 14 columns.
 
-The raw CSV is not committed. Phase 2 will add a download script plus a checksum, so the
-input is provably the published version. This trades a small amount of convenience for a
-stronger reproducibility guarantee — and avoids redistributing data unnecessarily.
+- Source: https://archive.ics.uci.edu/dataset/601/ai4i
+- DOI: 10.24432/C5HS5C
+- License: CC BY 4.0
+- SHA-256 of `data/raw/ai4i2020.csv`:
+  `dc6630cd9b1f0f853922fad78a1b6436570d3f1ec863f1dd5c4340ac56bc8a8e`
+- Downloaded: 2026-11-28; verified again on every load
 
-### Known properties of the dataset to account for later
+The raw file is never edited and is not committed to Git. `src/data_loader.py` downloads
+it from the official archive, verifies the checksum, and fails loudly on a mismatch. A
+full data dictionary is in `docs/data_dictionary.md`.
 
-These are documented now because they shape the corruption design in Phase 5; they are
-not yet verified against the downloaded file.
+The dataset is synthetic and the file has a UTF-8 byte-order mark, which is why it is
+read with `encoding="utf-8-sig"`. Without that, the first column name becomes `\ufeffUDI`
+and every schema check fails for a confusing reason.
 
-1. **Target imbalance.** Machine failure is rare (on the order of a few percent of rows).
-   Accuracy will be a weak metric; stratified splitting and class weighting are needed.
-2. **Target-derived columns.** `TWF`, `HDF`, `PWF`, `OSF`, `RNF` are failure-mode flags,
-   and the target is their logical OR. They are excluded as leakage.
-3. **Physically linked features.** Process temperature is close to air temperature plus a
-   roughly constant offset, and torque × rotational speed is related to machine power.
-   This matters for Phase 5: noise added independently to physically coupled features
-   creates *inconsistent* records, which is a different (and arguably more realistic)
-   corruption than noise added to independent features.
-4. **`Type` is categorical** (L/M/H quality variant) and must be encoded, not dropped.
-5. **Synthetic data.** The records are simulated, so relationships are cleaner and more
-   regular than in real plant data. Any conclusion is conditional on that.
+---
 
-### Limitations recorded so far
+## 5. Feature selection and leakage
 
-- Single dataset, single model family, single split. Differences between conditions will
-  be reported with a fixed seed; without repeated resampling, small differences cannot be
-  distinguished from split-to-split variation.
-- Corruption is simulated. Real-world missingness and measurement error have structure
-  (sensor drift, downtime, manual entry) that random injection does not reproduce.
-- "Outlier treatment" is a modelling choice with real costs; removing extreme values can
-  also remove genuine precursors of failure. This must be examined, not assumed.
+Model inputs:
 
-### Open questions for the design (to resolve before Phase 4/5)
+- five numeric measurements: air temperature, process temperature, rotational speed,
+  torque, tool wear;
+- one categorical feature: product type (L/M/H), one-hot encoded into three columns.
 
-- Should corruption be applied to all features or only to sensor features?
-- What corruption *levels* are meaningful — e.g. 5%, 10%, 20%, 30% missingness?
-- Is "measurement error" best modelled as additive Gaussian noise, multiplicative
-  noise, or a fixed sensor bias?
-- Should Condition C's imputation be applied before or after outlier treatment?
+Excluded:
+
+| Column | Reason for exclusion |
+|---|---|
+| `UDI` | Row identifier; no generalisable signal |
+| `Product ID` | Identifier encoding variant and serial number |
+| `TWF`, `HDF`, `PWF`, `OSF`, `RNF` | Recorded only when a failure occurs; unavailable at prediction time |
+| `Machine failure` | The target |
+
+The failure-mode flags are excluded even though they reconstruct the target imperfectly
+(27 of 10,000 records disagree). The exclusion does not depend on perfect agreement: a
+variable that exists only after the event cannot be used to predict the event.
+
+An empirical check is run in notebook 01 and asserted in `tests/test_data.py`.
+
+---
+
+## 6. The fixed split
+
+A single stratified 80/20 split is created once and stored as row positions in
+`data/processed/split_indices.npz`.
+
+| | Rows | Failures | Failure rate |
+|---|---|---|---|
+| Training | 8,000 | 271 | 3.39% |
+| Test | 2,000 | 68 | 3.40% |
+
+Properties enforced by tests:
+
+- created with `random_state = 42`, so recomputation reproduces it exactly;
+- train and test indices are disjoint and cover all 10,000 rows;
+- feature and label positions stay aligned;
+- every experiment loads these indices instead of splitting again.
+
+The test set is never corrupted, never imputed, never clipped and never used to choose a
+setting. All model-development decisions use training data only.
+
+---
+
+## 7. Model
+
+`RandomForestClassifier` with frozen hyperparameters:
+
+| Parameter | Value |
+|---|---|
+| `n_estimators` | 300 |
+| `max_depth` | None |
+| `min_samples_leaf` | 1 |
+| `class_weight` | `balanced_subsample` |
+| `n_jobs` | −1 |
+| `random_state` | 42 (in every condition) |
+
+No hyperparameter search is performed. Tuning would change the object of study: the
+difference between conditions must come from the data, not from different model
+settings.
+
+`balanced_subsample` reweights each bootstrap sample by class frequency. With 3.4%
+positives, an unweighted forest would mostly learn to predict "no failure".
+
+Decision threshold: **0.5 for every run**, so precision, recall and F1 are compared at
+one operating point. ROC-AUC and average precision are threshold-free.
+
+---
+
+## 8. Experimental conditions
+
+| Condition | Training data | Purpose |
+|---|---|---|
+| **A** | Original, clean features | Reference |
+| **B** | Features corrupted by one mechanism at one level | Cost of damage |
+| **C** | The same corrupted features, cleaned | Effect of remediation |
+| **A + clip** | Clean features, cleaning pipeline applied | Post-hoc diagnostic |
+
+Condition A + clip was added after the main results, to test whether the cleaning
+treatment itself changes performance on undamaged data. It is reported as a diagnostic
+and was not used to select the main method.
+
+### 8.1 Missing values (B1)
+
+- Applied to the five numeric features only.
+- The rate is the fraction of numeric **cells** in the training set:
+  `n_missing = round(rate × 5 × 8,000)`.
+- Rates: 5%, 10%, 20%, giving 2,000, 4,000 and 8,000 removed cells.
+- Cells are sampled independently, so affected rows are fewer than cells. At 10%, about
+  a third of rows contain at least one missing cell. This is reported per run.
+- Target labels are never modified.
+
+### 8.2 Measurement noise (B2)
+
+- Applied to every cell of the five numeric features.
+- The level is a **magnitude**, not a proportion: the added Gaussian error has standard
+  deviation `level × std(feature)` computed on the clean training column.
+- Levels: 5%, 10%, 20% of each feature's own standard deviation.
+- Values are floored at zero, since all five measurements are physically non-negative.
+- Noise is added independently per column. This deliberately creates physically
+  inconsistent records (temperature gap, speed–torque power relationship); the
+  consequence is measured in notebook 03 and reported as a limitation.
+
+The distinction between a cell proportion and an error magnitude is central. "10%
+missing" and "10% noise" are not the same amount of damage and are never described as
+though they were.
+
+### 8.3 Combined (B3)
+
+One secondary condition: 10% missing cells plus 10% noise, noise applied first. It tests
+whether two mechanisms together behave like the sum of their separate effects.
+
+---
+
+## 9. Remediation (Experiment C)
+
+Two steps, both fitted on the corrupted training data of that run:
+
+1. **Median imputation** of the five numeric features.
+2. **IQR clipping** to `[Q1 − 1.5·IQR, Q3 + 1.5·IQR]` per feature.
+
+Both are implemented in `src/preprocessing.py::CleaningPipeline`, which stores the
+learned medians and bounds as attributes. It is never given test data during `fit`.
+
+Categorical encoding is *not* part of remediation: it is structural and applied
+identically in A, B and C.
+
+What remediation is not:
+
+- It does not drop rows. Row counts stay equal across conditions.
+- It does not use the original clean values. Tests assert that medians learned from
+  corrupted data differ from those learned from clean data.
+- It does not restore missing cells; it replaces them with a plausible constant.
+
+### Why the test set is not transformed
+
+Experiment C's pipeline is fitted on corrupted training data and applied to that same
+training data. The test set is only structurally encoded (one-hot `Type`), so A, B and C
+are all scored on identical test inputs. This isolates the training-data effect.
+
+In deployment, the fitted transformations would also be applied to incoming data
+(imputation is necessary when a sensor reading is missing). That is a separate question
+and is listed as a limitation rather than mixed into the comparison.
+
+---
+
+## 10. Repetition and seeds
+
+- The train/test split and the model random seed are fixed for all runs.
+- Each corruption condition is repeated with five corruption seeds: 101–105.
+- Each seed produces an independent random pattern of damage at the same rate or level.
+- B and C share the seed, so each corrupted dataset has exactly one remediated
+  counterpart.
+
+Recorded per run: run id, condition, mechanism, rate or level, corruption seed, model
+seed, training rows, input columns, missing cells, imputed cells, clipped values,
+affected-row fraction, strategy, threshold, hyperparameters, all metrics, confusion
+matrix counts and training time.
+
+The spread across seeds measures **sensitivity to the simulated damage**. It is not a
+confidence interval for a real industrial population, and no significance test is
+claimed.
+
+---
+
+## 11. Evaluation
+
+All metrics are computed once per model on the same 2,000 test rows.
+
+| Metric | Definition | Why it is reported |
+|---|---|---|
+| Accuracy | correct / all | Context only; dominated by the majority class |
+| Precision | TP / (TP + FP) | Cost of a false alarm |
+| Recall | TP / (TP + FN) | Share of real failures caught |
+| F1 | harmonic mean of precision and recall | Balance at the fixed threshold |
+| ROC-AUC | ranking quality across thresholds | Threshold-free, optimistic under imbalance |
+| Average precision | step-wise area under the precision-recall curve | Primary threshold-free summary for the rare class |
+| Confusion matrix | TP, TN, FP, FN | Which errors are actually made |
+
+Average precision here is scikit-learn's `average_precision_score`, which uses step
+interpolation. It is **not** the trapezoidal area under the PR curve, and is labelled
+accordingly.
+
+Recovery is defined as:
+
+```
+recovery = (C − B) / (A − B)
+```
+
+The denominator can be zero or negative, in which case recovery is undefined and
+reported as NaN. It is never coerced to zero.
+
+Effect sizes are small and quantised: with 68 test failures, one record changes recall
+by about 1.5 percentage points. Differences of a few thousandths of an F1 point
+therefore correspond to one or two records and should not be over-interpreted.
+
+---
+
+## 12. Leakage and contamination controls
+
+| Risk | Control |
+|---|---|
+| Identifier used as feature | `DROP_COLUMNS` in config, asserted by tests |
+| Target-derived flags | Excluded, with an empirical audit of their relationship to the target |
+| Test data influencing training | Split indices persisted; corruption functions only accept training frames |
+| Test data influencing preprocessing | Pipeline fitted on training data only; asserted by tests |
+| Different model per condition | Hyperparameters frozen in config; asserted identical across runs |
+| Different test data per condition | One encoded test matrix reused; 2,000 rows checked |
+| Hyperparameters tuned on results | No tuning performed |
+
+---
+
+## 13. Automated validation
+
+`tests/` contains 65 `unittest` tests covering:
+
+- dataset schema, checksum, dimensions, missingness and duplicates;
+- exclusion of leakage columns and the target from inputs;
+- split reproducibility, disjointness, completeness and stratification;
+- corruption reproducibility, exact rate on cells, target preservation and test-set
+  preservation;
+- noise magnitude and the zero floor;
+- training-only fitting of the cleaning pipeline;
+- metric ranges, confusion matrix consistency and recovery-ratio edge cases;
+- result-file completeness, matched pairs, identical hyperparameters, recomputed
+  accuracy, and figure existence.
+
+Reproducibility was verified by running the full suite twice into separate output
+folders and comparing every metric: the maximum absolute difference was 0.0. Only
+training times differed, as expected.
+
+---
+
+## 14. Limitations
+
+1. **Synthetic data.** The records are generated, with cleaner relationships than real
+   plant data.
+2. **Simulated corruption.** Missingness is MCAR by construction; real sensor
+   missingness is often MAR or MNAR.
+3. **Independent noise.** Physically coupled features become inconsistent; a coupled
+   noise model would be more realistic and was not attempted.
+4. **One model family.** A different model may respond differently to the same damage.
+5. **One split, five seeds.** Split-to-split variation is not measured.
+6. **Small test set.** 68 failures make metrics coarse.
+7. **Basic cleaning only.** Median imputation and IQR clipping are baselines, not
+   state-of-the-art.
+8. **Untransformed test set.** Deployment would apply the pipeline at inference; that is
+   not simulated.
+9. **No uncertainty claims.** The study reports descriptive differences, not statistical
+   significance.
+10. **Synthetic ground truth.** "Recovery" means recovery of test performance, not of the
+    original values. The latter is explicitly not measured, because using original values
+    would invalidate the experiment.
+
+---
+
+## 15. What would strengthen the study next
+
+- Repeated splits (for example grouped cross-validation) to separate split variation
+  from corruption variation.
+- Imputation methods that use other features (k-NN, iterative), compared against median.
+- A coupled noise model that preserves the temperature gap and the power relationship.
+- Noise added only to features, with measurement error also applied at test time, to
+  represent deployment conditions.
+- A second model family, to check whether the conclusion is model-specific.
+- Structured missingness (whole rows, whole sensors, values missing when extreme) to move
+  from MCAR towards realistic MAR/MNAR patterns.
