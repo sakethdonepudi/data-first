@@ -558,7 +558,7 @@ def plot_clipping_diagnostic(reference: dict, clipped: dict, out_dir=None) -> li
     ax.set_xticks(positions, [METRIC_LABELS[m] for m in metrics])
     ax.set_ylabel("Score")
     ax.set_ylim(0, 1)
-    ax.set_title("Clipping alone removes signal from undamaged data")
+    ax.set_title("Clipping undamaged training data lowers performance")
     ax.legend(loc="upper right", fontsize=9)
     ax.grid(axis="x", visible=False)
     fig.tight_layout()
