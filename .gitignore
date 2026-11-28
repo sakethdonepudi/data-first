@@ -25,3 +25,8 @@ data/processed/*
 # Local scratch work
 scratch/
 *.tmp
+
+# V2 scratch and reproduction outputs
+results/v2_smoke/
+results/repro_v1/
+results/repro_v2/

@@ -114,7 +114,7 @@ A full data dictionary is in `docs/data_dictionary.md`.
 
 Figure: class distribution.
 
-![Class distribution](../results/figures/fig01_class_distribution.png)
+![Class distribution](../results/v1/figures/fig01_class_distribution.png)
 
 ## 5. Methodology
 
@@ -198,7 +198,7 @@ that best reflects this.
 A model that always predicts "no failure" scores 0.966 accuracy with zero recall,
 illustrating why accuracy is not a useful verdict here.
 
-![Reference confusion matrix](../results/figures/fig05_reference_confusion_matrix.png)
+![Reference confusion matrix](../results/v1/figures/fig05_reference_confusion_matrix.png)
 
 ### 6.2 Corruption reduces performance
 
@@ -215,9 +215,9 @@ nominal levels mean different things: 20% missing removes 8,000 cells, while 20%
 perturbs all 40,000. Recall degrades more sharply than precision, so the models become
 quieter as data gets worse rather than noisier.
 
-![F1 across missingness levels](../results/figures/fig07_missingness.png)
+![F1 across missingness levels](../results/v1/figures/fig07_missingness.png)
 
-![F1 across noise levels](../results/figures/fig08_noise.png)
+![F1 across noise levels](../results/v1/figures/fig08_noise.png)
 
 ### 6.3 Imputation helps when values are missing
 
@@ -249,9 +249,9 @@ The diagnostic supports this. Applying the same pipeline to *clean* training dat
 387 values and lowers F1 from 0.614 to 0.600, with recall falling from 0.456 to 0.441. The
 treatment has a cost even when there is nothing to repair.
 
-![Recovery comparison](../results/figures/fig10_recovery.png)
+![Recovery comparison](../results/v1/figures/fig10_recovery.png)
 
-![Clipping diagnostic](../results/figures/fig11_clipping_diagnostic.png)
+![Clipping diagnostic](../results/v1/figures/fig11_clipping_diagnostic.png)
 
 ### 6.5 Combined corruption
 
@@ -268,7 +268,7 @@ Within any level, F1 across the five corruption seeds spreads by about 0.02–0.
 larger than several of the differences discussed above, which is exactly why the study
 reports means with standard deviations and avoids significance claims.
 
-![Variation across seeds](../results/figures/fig09_repetition_variability.png)
+![Variation across seeds](../results/v1/figures/fig09_repetition_variability.png)
 
 ## 7. Discussion
 

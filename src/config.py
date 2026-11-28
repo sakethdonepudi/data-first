@@ -19,7 +19,10 @@ DATA_RAW = ROOT / "data" / "raw"
 DATA_PROCESSED = ROOT / "data" / "processed"
 NOTEBOOKS = ROOT / "notebooks"
 RESULTS = ROOT / "results"
-FIGURES = RESULTS / "figures"
+
+# V1 artefacts are frozen. Nothing in V2 writes to these paths.
+RESULTS_V1 = RESULTS / "v1"
+FIGURES = RESULTS_V1 / "figures"
 
 # Raw dataset. Downloaded, never edited. See src/data_loader.py.
 DATASET_URL = (
@@ -32,12 +35,52 @@ RAW_SHA256 = "dc6630cd9b1f0f853922fad78a1b6436570d3f1ec863f1dd5c4340ac56bc8a8e"
 # Persisted split indices, so every experiment reuses the same rows.
 SPLIT_FILE = DATA_PROCESSED / "split_indices.npz"
 
-# Result artefacts produced by src/run_experiments.py.
-EXPERIMENT_RESULTS = RESULTS / "experiment_results.csv"
-SUMMARY_METRICS = RESULTS / "summary_metrics.csv"
-PAIRED_DIFFERENCES = RESULTS / "paired_differences.csv"
-RUN_METADATA = RESULTS / "run_metadata.json"
-REFERENCE_PREDICTIONS = RESULTS / "reference_predictions.csv"
+# Result artefacts produced by src/run_experiments.py (V1, frozen).
+EXPERIMENT_RESULTS = RESULTS_V1 / "experiment_results.csv"
+SUMMARY_METRICS = RESULTS_V1 / "summary_metrics.csv"
+PAIRED_DIFFERENCES = RESULTS_V1 / "paired_differences.csv"
+RUN_METADATA = RESULTS_V1 / "run_metadata.json"
+REFERENCE_PREDICTIONS = RESULTS_V1 / "reference_predictions.csv"
+
+# ---------------------------------------------------------------------------
+# V2 robustness and validation (written by src/run_v2.py)
+# ---------------------------------------------------------------------------
+RESULTS_V2 = RESULTS / "v2"
+V2_FIGURES = RESULTS_V2 / "figures"
+
+V2_RUNS = RESULTS_V2 / "v2_runs.csv"
+V2_METADATA = RESULTS_V2 / "run_metadata.json"
+MAJORITY_BASELINE = RESULTS_V2 / "majority_baseline.csv"
+ROBUSTNESS_RESULTS = RESULTS_V2 / "robustness_results.csv"
+ROBUSTNESS_SUMMARY = RESULTS_V2 / "robustness_summary.csv"
+ROBUSTNESS_DELTAS = RESULTS_V2 / "robustness_deltas.csv"
+ABLATION_RESULTS = RESULTS_V2 / "ablation_results.csv"
+ABLATION_SUMMARY = RESULTS_V2 / "ablation_summary.csv"
+PHYSICAL_DIAGNOSTICS = RESULTS_V2 / "physical_diagnostics.csv"
+COUPLED_NOISE_RESULTS = RESULTS_V2 / "coupled_noise_results.csv"
+THRESHOLD_RESULTS = RESULTS_V2 / "threshold_results.csv"
+THRESHOLD_CURVES = RESULTS_V2 / "threshold_curves.csv"
+STATISTICS_SUMMARY = RESULTS_V2 / "statistics_summary.csv"
+INDUSTRIAL_COUNTS = RESULTS_V2 / "industrial_counts.csv"
+
+# Five additional stratified 80/20 splits, fixed before any V2 result was seen.
+SPLIT_SEEDS_V2 = [2024, 2025, 2026, 2027, 2028]
+
+# Corruption seeds for the multi-split experiment (runtime control) and for
+# the ablation, threshold and physics analyses (five as in V1).
+SPLIT_CORRUPTION_SEEDS = [101, 102]
+V2_CORRUPTION_SEEDS = [101, 102, 103, 104, 105]
+
+SEVERE_MISSING_RATE = 0.20
+SEVERE_NOISE_LEVEL = 0.20
+
+THRESHOLD_FOLDS = 5
+BOOTSTRAP_RESAMPLES = 10_000
+BOOTSTRAP_SEED = 42
+
+# Hypothetical operational costs for the illustrative scenario only. These are
+# not data and must never be reported as savings.
+COST_SCENARIO = {"missed_failure": 10_000, "false_alarm": 500}
 
 # ---------------------------------------------------------------------------
 # Target

@@ -177,10 +177,22 @@ def make_features(frame: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series]:
 # ---------------------------------------------------------------------------
 # The fixed train/test split
 # ---------------------------------------------------------------------------
+def split_path_for_seed(seed: int = config.RANDOM_STATE) -> Path:
+    """Where the split indices for a given seed live.
+
+    Seed 42 is the original V1 split and keeps its original filename so that
+    existing artefacts remain valid. Every other seed gets its own file.
+    """
+    if seed == config.RANDOM_STATE:
+        return config.SPLIT_FILE
+    return config.DATA_PROCESSED / f"split_indices_seed{seed}.npz"
+
+
 def create_split(
     y: pd.Series,
     path: Path | None = None,
     force: bool = False,
+    seed: int = config.RANDOM_STATE,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Create (once) and persist a stratified train/test split.
 
@@ -188,9 +200,12 @@ def create_split(
     valid even if the raw file is re-read. Every experiment loads these indices,
     which is what guarantees "the same rows" across conditions.
 
+    `seed` selects the split. The default 42 is the V1 split; V2 uses additional
+    predetermined seeds and stores each one separately.
+
     Returns positional indices (use `.iloc` with them).
     """
-    path = Path(path) if path is not None else config.SPLIT_FILE
+    path = Path(path) if path is not None else split_path_for_seed(seed)
     if path.exists() and not force:
         return load_split(path)
 
@@ -199,7 +214,7 @@ def create_split(
         positions,
         test_size=config.TEST_SIZE,
         stratify=y,
-        random_state=config.RANDOM_STATE,
+        random_state=seed,
     )
     path.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(path, train=train_pos, test=test_pos)
@@ -217,13 +232,14 @@ def get_train_test(
     frame: pd.DataFrame,
     path: Path | None = None,
     force: bool = False,
+    seed: int = config.RANDOM_STATE,
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.Series, pd.Series, dict]:
     """Return X_train, X_test, y_train, y_test and a small split summary.
 
     The same positional indices are applied to X and y, so labels stay aligned.
     """
     X, y = make_features(frame)
-    train_pos, test_pos = create_split(y, path=path, force=force)
+    train_pos, test_pos = create_split(y, path=path, force=force, seed=seed)
 
     X_train = X.iloc[train_pos].reset_index(drop=True)
     X_test = X.iloc[test_pos].reset_index(drop=True)

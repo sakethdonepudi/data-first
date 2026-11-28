@@ -143,17 +143,17 @@ Mean over five corruption seeds. Experiment A is deterministic.
 
 ### Imputation recovers part of the loss from missing cells
 
-![F1 across missingness levels](results/figures/fig07_missingness.png)
+![F1 across missingness levels](results/v1/figures/fig07_missingness.png)
 
 ### Clipping does not recover the loss from noise
 
-![F1 across noise levels](results/figures/fig08_noise.png)
+![F1 across noise levels](results/v1/figures/fig08_noise.png)
 
 ### The cleaning pipeline costs something even on clean data
 
-![Clipping diagnostic](results/figures/fig11_clipping_diagnostic.png)
+![Clipping diagnostic](results/v1/figures/fig11_clipping_diagnostic.png)
 
-More figures: [`results/figures/`](results/figures).
+More figures: [`results/v1/figures/`](results/figures).
 
 ## Installation
 

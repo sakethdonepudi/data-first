@@ -172,3 +172,80 @@ def corrupt(
         return combined, info
 
     raise ValueError(f"unknown mechanism: {mechanism!r}")
+
+
+def inject_coupled_noise(
+    X_train: pd.DataFrame,
+    level: float,
+    seed: int,
+) -> tuple[pd.DataFrame, dict]:
+    """Noise that preserves two physical relationships in the dataset.
+
+    This is a synthetic approximation, not a model of a real sensor. It exists
+    to test how much the V1 conclusion depends on the noise breaking physics.
+
+    Two invariants are preserved exactly:
+
+    * **Temperature gap.** Both temperatures receive the same additive error,
+      so `process - air` is unchanged. This represents a shared ambient shift
+      rather than two independent sensors.
+    * **Mechanical power.** Rotational speed is multiplied by `m` and torque is
+      divided by `m`, so `torque * speed` is unchanged. This represents a
+      speed/torque trade-off at constant power.
+
+    Tool wear has no coupled partner, so it receives ordinary independent
+    Gaussian error. `m` is lognormal, `exp(level * z)`, which keeps it positive
+    and therefore keeps torque positive.
+
+    The magnitude is comparable to `inject_noise`: `level` is the standard
+    deviation of the error relative to the feature's own standard deviation.
+    """
+    if level < 0:
+        raise ValueError("level must be non-negative")
+
+    out = X_train.copy()
+    numeric = out[config.NUMERIC_FEATURES].astype(float)
+    _, rng = _generators(seed)
+    n_rows = len(numeric)
+
+    air = "Air temperature [K]"
+    process = "Process temperature [K]"
+    speed = "Rotational speed [rpm]"
+    torque = "Torque [Nm]"
+    wear = "Tool wear [min]"
+
+    # Shared ambient error: same offset on both temperatures.
+    sigma_air = level * numeric[air].std(ddof=1)
+    ambient = rng.normal(0.0, sigma_air, size=n_rows)
+
+    # Speed/torque trade-off at constant power.
+    multiplier = np.exp(level * rng.normal(0.0, 1.0, size=n_rows))
+
+    # Tool wear: independent, as in the V1 mechanism.
+    sigma_wear = level * numeric[wear].std(ddof=1)
+
+    out[air] = numeric[air].to_numpy() + ambient
+    out[process] = numeric[process].to_numpy() + ambient
+    out[speed] = numeric[speed].to_numpy() * multiplier
+    out[torque] = numeric[torque].to_numpy() / multiplier
+    out[wear] = np.clip(
+        numeric[wear].to_numpy() + rng.normal(0.0, sigma_wear, size=n_rows), 0.0, None
+    )
+
+    gap_before = (numeric[process] - numeric[air]).std(ddof=1)
+    gap_after = (out[process] - out[air]).std(ddof=1)
+    power_before = (numeric[torque] * numeric[speed])
+    power_after = (out[torque] * out[speed])
+
+    info = {
+        "mechanism": "coupled_noise",
+        "level": level,
+        "seed": seed,
+        "sigma_air": float(sigma_air),
+        "sigma_wear": float(sigma_wear),
+        "temperature_gap_sd_before": float(gap_before),
+        "temperature_gap_sd_after": float(gap_after),
+        "max_power_abs_change_w": float((power_after - power_before).abs().max() * 2 * np.pi / 60),
+        "n_cells_noised": int(numeric.size),
+    }
+    return out, info

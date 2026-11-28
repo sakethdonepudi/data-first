@@ -67,9 +67,15 @@ class CleaningPipeline:
     away from the truth is simply a slightly wrong value, not an outlier.
     """
 
-    def __init__(self, iqr_k: float = config.IQR_K, clip: bool = True) -> None:
+    def __init__(
+        self,
+        iqr_k: float = config.IQR_K,
+        clip: bool = True,
+        impute: bool = True,
+    ) -> None:
         self.iqr_k = iqr_k
         self.clip = clip
+        self.impute = impute
         self.medians_: pd.Series | None = None
         self.lower_: pd.Series | None = None
         self.upper_: pd.Series | None = None
@@ -98,8 +104,14 @@ class CleaningPipeline:
         out = X.copy()
         numeric = out[config.NUMERIC_FEATURES]
 
-        n_missing = int(numeric.isna().sum().sum())
-        filled = numeric.fillna(self.medians_)
+        if self.impute:
+            n_missing = int(numeric.isna().sum().sum())
+            filled = numeric.fillna(self.medians_)
+        else:
+            # No imputation: NaN stays, so the forest handles it natively and
+            # this arm isolates the effect of clipping alone.
+            n_missing = 0
+            filled = numeric
 
         if self.clip:
             below = filled.lt(self.lower_, axis=1)

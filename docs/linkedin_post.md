@@ -30,7 +30,7 @@ https://github.com/sakethdonepudi/data-first
 If you work with messy industrial data, I would like to hear whether this matches your
 experience, especially where cleaning made things worse.
 
-Suggested image: `results/figures/fig10_recovery.png`, which shows the effect of cleaning
+Suggested image: `results/v1/figures/fig10_recovery.png`, which shows the effect of cleaning
 for each damaged dataset, with negative bars where cleaning hurt.
 
 #DataScience #MachineLearning #DataQuality #DataCleaning #PredictiveMaintenance

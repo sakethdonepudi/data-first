@@ -93,6 +93,22 @@ class TestPreprocessing(unittest.TestCase):
         type_columns = [c for c in encoded.columns if c.startswith("Type_")]
         self.assertTrue((encoded[type_columns].sum(axis=1) == 0).all())
 
+    def test_imputation_can_be_disabled(self):
+        pipeline = preprocessing.CleaningPipeline(impute=False, clip=False)
+        out = pipeline.fit_transform(self.corrupted)
+        self.assertEqual(
+            int(out[config.NUMERIC_FEATURES].isna().sum().sum()),
+            int(self.corrupted[config.NUMERIC_FEATURES].isna().sum().sum()),
+        )
+
+    def test_clipping_can_be_disabled_without_imputation(self):
+        pipeline = preprocessing.CleaningPipeline(impute=False, clip=True)
+        report = {}
+        out = pipeline.fit(self.corrupted).transform(self.corrupted, report=report)
+        # NaN stays, but extreme observed values are capped.
+        self.assertGreater(int(out[config.NUMERIC_FEATURES].isna().sum().sum()), 0)
+        self.assertGreater(report["n_values_clipped"], 0)
+
     def test_nan_survives_encoding_for_experiment_b(self):
         encoded = preprocessing.encode_categorical(self.corrupted, ["H", "L", "M"])
         self.assertGreater(int(encoded.isna().sum().sum()), 0)
