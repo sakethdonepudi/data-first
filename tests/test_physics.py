@@ -23,8 +23,9 @@ class TestCoupledNoise(unittest.TestCase):
     def test_power_is_unchanged(self):
         for level in config.NOISE_LEVELS:
             coupled, _ = corruption.inject_coupled_noise(self.X_train, level, seed=101)
-            change = (physics.power_watts(coupled) - physics.power_watts(self.X_train)).abs()
-            self.assertLess(float(change.max()), 1e-6, level)
+            before = physics.power_watts(self.X_train).to_numpy()
+            after = physics.power_watts(coupled).to_numpy()
+            self.assertTrue(np.allclose(after, before, rtol=1e-12, atol=1e-9), level)
 
     def test_independent_noise_breaks_the_gap(self):
         independent, _ = corruption.inject_noise(self.X_train, 0.20, seed=101)

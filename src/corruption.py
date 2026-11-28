@@ -179,7 +179,7 @@ def inject_coupled_noise(
     level: float,
     seed: int,
 ) -> tuple[pd.DataFrame, dict]:
-    """Noise that preserves two physical relationships in the dataset.
+    """Noise that preserves two physical relationships, at a matched magnitude.
 
     This is a synthetic approximation, not a model of a real sensor. It exists
     to test how much the V1 conclusion depends on the noise breaking physics.
@@ -189,16 +189,23 @@ def inject_coupled_noise(
     * **Temperature gap.** Both temperatures receive the same additive error,
       so `process - air` is unchanged. This represents a shared ambient shift
       rather than two independent sensors.
-    * **Mechanical power.** Rotational speed is multiplied by `m` and torque is
-      divided by `m`, so `torque * speed` is unchanged. This represents a
+    * **Mechanical power.** Rotational speed is perturbed and torque is rescaled
+      by `S / S'`, so `torque * speed` is unchanged. This represents a
       speed/torque trade-off at constant power.
 
-    Tool wear has no coupled partner, so it receives ordinary independent
-    Gaussian error. `m` is lognormal, `exp(level * z)`, which keeps it positive
-    and therefore keeps torque positive.
+    Magnitudes are matched to `inject_noise` so the mechanisms are comparable:
 
-    The magnitude is comparable to `inject_noise`: `level` is the standard
-    deviation of the error relative to the feature's own standard deviation.
+    * speed: SD of the added error = level * SD(speed), exactly as independent;
+    * air temperature: level * SD(air), exactly; process gets the same absolute
+      offset so the gap is preserved;
+    * tool wear: level * SD(wear), exactly as independent;
+    * torque: rescaled to hold power, giving a change of roughly
+      level * SD(speed) * (torque / speed), which is about 0.88 times the
+      independent torque perturbation at this dataset's speed/torque ratio.
+
+    An earlier implementation used a lognormal multiplicative factor calibrated
+    at `level` relative change. That was much stronger than the independent
+    mechanism and is documented as a corrected calibration error.
     """
     if level < 0:
         raise ValueError("level must be non-negative")
@@ -214,38 +221,43 @@ def inject_coupled_noise(
     torque = "Torque [Nm]"
     wear = "Tool wear [min]"
 
-    # Shared ambient error: same offset on both temperatures.
+    # Shared ambient error: same absolute offset on both temperatures.
     sigma_air = level * numeric[air].std(ddof=1)
     ambient = rng.normal(0.0, sigma_air, size=n_rows)
 
-    # Speed/torque trade-off at constant power.
-    multiplier = np.exp(level * rng.normal(0.0, 1.0, size=n_rows))
+    # Speed perturbed, torque rescaled to hold power exactly.
+    sigma_speed = level * numeric[speed].std(ddof=1)
+    new_speed = np.clip(numeric[speed].to_numpy() + rng.normal(0.0, sigma_speed, size=n_rows), 1.0, None)
+    new_torque = numeric[torque].to_numpy() * numeric[speed].to_numpy() / new_speed
 
     # Tool wear: independent, as in the V1 mechanism.
     sigma_wear = level * numeric[wear].std(ddof=1)
 
     out[air] = numeric[air].to_numpy() + ambient
     out[process] = numeric[process].to_numpy() + ambient
-    out[speed] = numeric[speed].to_numpy() * multiplier
-    out[torque] = numeric[torque].to_numpy() / multiplier
+    out[speed] = new_speed
+    out[torque] = new_torque
     out[wear] = np.clip(
         numeric[wear].to_numpy() + rng.normal(0.0, sigma_wear, size=n_rows), 0.0, None
     )
 
     gap_before = (numeric[process] - numeric[air]).std(ddof=1)
     gap_after = (out[process] - out[air]).std(ddof=1)
-    power_before = (numeric[torque] * numeric[speed])
-    power_after = (out[torque] * out[speed])
+    power_before = numeric[torque] * numeric[speed]
+    power_after = out[torque] * out[speed]
 
     info = {
         "mechanism": "coupled_noise",
         "level": level,
         "seed": seed,
         "sigma_air": float(sigma_air),
+        "sigma_speed": float(sigma_speed),
         "sigma_wear": float(sigma_wear),
         "temperature_gap_sd_before": float(gap_before),
         "temperature_gap_sd_after": float(gap_after),
-        "max_power_abs_change_w": float((power_after - power_before).abs().max() * 2 * np.pi / 60),
+        "max_power_abs_change_w": float(
+            (power_after - power_before).abs().max() * 2 * np.pi / 60
+        ),
         "n_cells_noised": int(numeric.size),
     }
     return out, info
