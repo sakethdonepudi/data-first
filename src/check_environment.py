@@ -1,19 +1,20 @@
 """Check that the DATAFIRST environment is ready.
 
 Run from the repository root:
-    .venv/bin/python src/check_environment.py
 
-This is deliberately simple: it prints versions and confirms the folders exist.
-It is the first thing to run when a notebook fails for an unclear reason.
+    python -m src.check_environment
+
+This is deliberately simple: it prints versions and confirms the folders and
+dataset exist. It is the first thing to run when a notebook fails for an
+unclear reason.
 """
+
+from __future__ import annotations
 
 import sys
 from importlib.metadata import version
-from pathlib import Path
 
-# Running this file as a script puts src/ on sys.path automatically, so the
-# sibling module `config` can be imported directly.
-import config
+from src import config
 
 REQUIRED = [
     "numpy",
@@ -45,7 +46,7 @@ def main() -> int:
     for name in REQUIRED:
         try:
             print(f"  {name:<14}{version(name)}")
-        except Exception:  # package not installed
+        except Exception:
             print(f"  {name:<14}MISSING")
             problems.append(f"{name} is not installed")
 
@@ -58,16 +59,22 @@ def main() -> int:
 
     print("\nDataset")
     if config.RAW_DATA_FILE.exists():
-        print(f"  found    {config.RAW_DATA_FILE.relative_to(config.ROOT)}")
+        from src.data_loader import sha256_of
+
+        digest = sha256_of(config.RAW_DATA_FILE)
+        matches = digest == config.RAW_SHA256
+        print(f"  {'ok     ' if matches else 'BAD HASH'}  data/raw/ai4i2020.csv")
+        if not matches:
+            problems.append("dataset checksum does not match the published file")
     else:
-        # Expected until Phase 2 downloads it. Not a failure.
-        print("  not yet  data/raw/ai4i2020.csv (Phase 2 will fetch it)")
+        print("  MISSING  data/raw/ai4i2020.csv (run: python -m src.data_loader)")
+        problems.append("dataset has not been downloaded")
 
     print()
     if problems:
         print("Environment is NOT ready:")
-        for p in problems:
-            print(f"  - {p}")
+        for problem in problems:
+            print(f"  - {problem}")
         return 1
 
     print("Environment looks ready.")
