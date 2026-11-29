@@ -473,7 +473,8 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/0*.ipynb
 
 V2 records its source commit, environment, dataset checksum, split seeds, corruption seeds and
 model settings in `results/v2/run_metadata.json`. A second full run produced identical metrics: the
-worst absolute difference across every numeric result column of every V2 table was 0.0.
+worst absolute difference across every metric and count in every V2 table was 0.0. Training
+times differed, as expected.
 
 ## Appendix: comparison with the anchor paper
 

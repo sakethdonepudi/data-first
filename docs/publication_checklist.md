@@ -116,7 +116,7 @@ stated in the literature review, and no supervision or affiliation is implied.
 | Working-tree state recorded | Done | same file |
 | OS and hardware recorded | Done | platform, machine, CPU count |
 | Split and corruption seeds recorded | Done | same file |
-| Second full run compared | Done | worst absolute difference 0.0 across all V2 tables |
+| Second full run compared | Done | worst difference 0.0 across all metrics and counts; training times vary |
 | V1 reproduction does not overwrite the archive | Done | `--out-dir results/repro_v1` |
 | Notebook execution commands documented | Done | README and report |
 
