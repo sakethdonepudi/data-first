@@ -1,10 +1,11 @@
 {
   "project": "DATAFIRST",
   "version": "V2",
-  "generated_at_utc": "2026-11-29T00:52:47+00:00",
+  "generated_at_utc": "2026-11-29T00:58:16+00:00",
   "smoke_run": false,
-  "source_commit": "7a19a43856e2a368e55afd5eb56c918d76f1fbd0",
+  "source_commit": "3e3b5db10757a5e5f14d36a257c98ebcd1bc5709",
   "working_tree_dirty_before_run": false,
+  "working_tree_status_before_run": "",
   "note": "source_commit is the checked-out commit when the suite started. Result files created after this point are not part of that commit, which avoids circular metadata.",
   "command": "python -m src.run_v2",
   "environment": {

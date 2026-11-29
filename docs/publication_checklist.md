@@ -66,7 +66,7 @@ LinkedIn. Publication requires the author's explicit approval.
 | V2 figures generated | Done | nine figures, PNG and SVG |
 | Automated tests executed | Done | 125 tests, all passing |
 | Reproducibility check | Done | see Section 6 |
-| PDF report | Pending | to be generated with pandoc + typst after final edits |
+| PDF report | Done | `docs/technical_report.pdf`, pandoc + typst |
 
 ## 5. Documentation
 
@@ -98,7 +98,7 @@ LinkedIn. Publication requires the author's explicit approval.
 | Working-tree state recorded | Done | same file |
 | OS and hardware recorded | Done | platform, machine, CPU count |
 | Split and corruption seeds recorded | Done | same file |
-| Second full run compared | Done | see final report for the worst difference |
+| Second full run compared | Done | worst absolute difference 0.0 across all V2 tables |
 | V1 reproduction does not overwrite the archive | Done | `--out-dir results/repro_v1` |
 | Notebook execution commands documented | Done | README and report |
 
