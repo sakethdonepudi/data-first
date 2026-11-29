@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+env/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Dataset: downloaded, not committed (see README for how to obtain it)
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# macOS
+.DS_Store
+
+# Conductor workspace metadata
+.context/
+
+# Local scratch work
+scratch/
+*.tmp
+
+# V2 scratch and reproduction outputs
+results/v2_smoke/
+results/repro_v1/
+results/repro_v2/

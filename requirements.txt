@@ -1,0 +1,11 @@
+# DATAFIRST — direct dependencies, pinned to exact versions.
+# Installed and verified on macOS (arm64) with Python 3.11.9 on 2026-11-28.
+# Transitive dependencies are resolved by pip; re-create the exact environment with:
+#   python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+
+numpy==2.4.6
+pandas==3.1.1
+scikit-learn==1.9.1
+matplotlib==3.11.2
+jupyterlab==4.6.6
+ipykernel==7.4.0

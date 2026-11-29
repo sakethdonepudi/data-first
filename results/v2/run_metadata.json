@@ -1,0 +1,102 @@
+{
+  "project": "DATAFIRST",
+  "version": "V2",
+  "generated_at_utc": "2026-11-29T01:45:49+00:00",
+  "smoke_run": false,
+  "source_commit": "9cce168d38478534e4239ec6e3a1e0a3b97968a6",
+  "working_tree_dirty_before_run": false,
+  "working_tree_status_before_run": "",
+  "note": "source_commit is the checked-out commit when the suite started. Result files created after this point are not part of that commit, which avoids circular metadata.",
+  "command": "python -m src.run_v2",
+  "environment": {
+    "python": "3.11.9",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "processor": "arm",
+    "cpu_count": 8,
+    "packages": {
+      "numpy": "2.4.6",
+      "pandas": "3.1.1",
+      "scikit-learn": "1.9.1",
+      "matplotlib": "3.11.2",
+      "jupyterlab": "4.6.6",
+      "ipykernel": "7.4.0"
+    }
+  },
+  "dataset": {
+    "source_url": "https://archive.ics.uci.edu/static/public/601/ai4i+2020+predictive+maintenance+dataset.zip",
+    "doi": "10.24432/C5HS5C",
+    "license": "CC BY 4.0",
+    "file": "data/raw/ai4i2020.csv",
+    "sha256": "dc6630cd9b1f0f853922fad78a1b6436570d3f1ec863f1dd5c4340ac56bc8a8e",
+    "rows": 10000,
+    "columns": 14
+  },
+  "v1": {
+    "split_seed": 42,
+    "artefacts": "results/v1/",
+    "frozen": true
+  },
+  "settings": {
+    "split_seeds": [
+      2024,
+      2025,
+      2026,
+      2027,
+      2028
+    ],
+    "split_corruption_seeds": [
+      101,
+      102
+    ],
+    "ablation_seeds": [
+      101,
+      102,
+      103,
+      104,
+      105
+    ],
+    "severe_missing_rate": 0.2,
+    "severe_noise_level": 0.2,
+    "threshold_folds": 5,
+    "bootstrap": {
+      "resamples": 10000,
+      "seed": 42
+    },
+    "v1_split_seed": 42,
+    "arms": {
+      "none": {
+        "impute": false,
+        "clip": false
+      },
+      "impute": {
+        "impute": true,
+        "clip": false
+      },
+      "clip": {
+        "impute": false,
+        "clip": true
+      },
+      "both": {
+        "impute": true,
+        "clip": true
+      }
+    },
+    "physical_mechanisms": [
+      "independent",
+      "coupled"
+    ]
+  },
+  "model": {
+    "type": "RandomForestClassifier",
+    "hyperparameters": {
+      "n_estimators": 300,
+      "max_depth": null,
+      "min_samples_leaf": 1,
+      "class_weight": "balanced_subsample",
+      "n_jobs": -1,
+      "random_state": 42
+    },
+    "decision_threshold_default": 0.5
+  }
+}
