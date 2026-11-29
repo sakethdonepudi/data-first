@@ -134,10 +134,14 @@ def _industrial_counts(ablation_runs: pd.DataFrame, out_dir: Path) -> pd.DataFra
     ]
     rows = []
     for label, condition, arm in selected:
+        # The clean condition has a single deterministic run; corrupted
+        # conditions are represented by seed 101, which is identified in the
+        # table rather than averaged.
+        seed = 0 if condition == "clean" else 101
         subset = ablation_runs[
             (ablation_runs["condition"] == condition)
             & (ablation_runs["arm"] == arm)
-            & (ablation_runs["corruption_seed"] == 101)
+            & (ablation_runs["corruption_seed"] == seed)
         ]
         if subset.empty:
             continue
@@ -147,7 +151,7 @@ def _industrial_counts(ablation_runs: pd.DataFrame, out_dir: Path) -> pd.DataFra
         rows.append(
             {
                 "condition": label,
-                "corruption_seed": 101,
+                "corruption_seed": int(row["corruption_seed"]),
                 "test_failures": int(row["true_positives"] + row["false_negatives"]),
                 "detected_failures": int(row["true_positives"]),
                 "missed_failures": missed,

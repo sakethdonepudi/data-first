@@ -195,7 +195,8 @@ class TestV2Results(unittest.TestCase):
 
     def test_industrial_counts_are_a_single_identified_run(self):
         self.assertEqual(len(self.industrial), 7)
-        self.assertTrue((self.industrial["corruption_seed"] == 101).all())
+        self.assertEqual(int(self.industrial["corruption_seed"].min()), 0)
+        self.assertEqual(int(self.industrial["corruption_seed"].max()), 101)
         np.testing.assert_array_equal(
             self.industrial["detected_failures"] + self.industrial["missed_failures"],
             self.industrial["test_failures"],
