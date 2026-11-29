@@ -14,7 +14,7 @@ reproduced in `notebooks/01_data_exploration.ipynb`.
 
 The dataset is synthetic. It was generated to resemble predictive maintenance data
 from a milling process and does not describe real machines. See
-`references/literature_review.md` for the dataset's introductory paper.
+the dataset's introductory paper (Matzka, 2020) in `references/bibliography.bib`.
 
 ---
 
@@ -128,4 +128,4 @@ should be read as one record, not as a precise effect.
 | Excluded columns | 7 (`UDI`, `Product ID`, 5 failure-mode flags) |
 | Decision threshold | 0.50 |
 
-See `docs/methodology.md` for the reasoning behind each choice.
+See the technical report (`docs/technical_report.pdf`) for the reasoning behind each choice.
