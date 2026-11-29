@@ -126,7 +126,7 @@ stated in the literature review, and no supervision or affiliation is implied.
 |---|---|
 | No credentials or API keys in tracked files | Done |
 | No personal assessment scores in the repository | Done, kept in gitignored `.context/` |
-| No private application or visa material | Done |
+| No private application material | Done |
 | No machine-specific absolute paths in tracked files | Done, checked |
 | Dataset not redistributed | Done |
 | Git history inspected for sensitive content | Done |

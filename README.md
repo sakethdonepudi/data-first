@@ -75,8 +75,8 @@ V1 artefacts are frozen under [`results/v1/`](results/v1). V2 artefacts are unde
 
 | Comparison | V1 | V2 (five new splits) |
 |---|---|---|
-| Imputation under missingness | +0.041 F1 at 20% | +0.065 mean, 5/5 positive |
-| Clipping under noise | −0.056 F1 at 20% | −0.039 mean, 2 up / 3 down |
+| Missingness remediation | +0.041 F1 at 20% (combined treatment) | +0.065 mean, 5/5 (imputation only) |
+| Clipping under noise | −0.056 F1 at 20% (combined; imputation is a no-op) | −0.039 mean, 2 up / 3 down |
 | Clipping on clean data | −0.014 F1 | +0.010 mean, 3 up / 1 down / 1 flat |
 
 ## Four figures

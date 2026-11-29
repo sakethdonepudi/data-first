@@ -120,8 +120,7 @@ evaluation.
   role are distinguished, and no supervision or collaboration is implied.
 - The project is positioned as preparation for graduate study, with a learning path and fifty
   defence questions.
-- No visa, application or private material is present; learning scores are kept out of the
-  repository.
+- No private application material is present; learning scores are kept out of the repository.
 
 **Deductions**
 

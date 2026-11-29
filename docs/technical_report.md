@@ -1,9 +1,10 @@
-# When Cleaning Data Helps, and When It Hurts
+# DATAFIRST: When Cleaning Data Helps, and When It Hurts
 
-### From Data Cleaning to Machine Learning: An Experimental Study of Data Quality and Predictive Performance
+### A controlled empirical study of training data quality and machine learning performance in industrial predictive maintenance
 
-*DATAFIRST, version 2. An independent study, November 2026. Not peer reviewed, not
-faculty supervised, and not a claim of scientific novelty.*
+*Research title: From Data Cleaning to Machine Learning: An Experimental Study of Data Quality
+and Predictive Performance. Version 2, November 2026. An independent study. Not peer reviewed,
+not faculty supervised, and not a claim of scientific novelty.*
 
 ---
 
@@ -16,9 +17,9 @@ configuration is trained on clean data, on corrupted data, and on the same corru
 after cleaning, and every model is scored on an untouched test set.
 
 Version 1 used one stratified split. Missingness and measurement noise both reduced F1 from
-0.614 to about 0.35, while accuracy stayed near 0.98. Median imputation recovered part of the
-missingness loss (F1 0.359 to 0.400 at 20% missing). IQR clipping did not recover the noise
-loss in that split (F1 0.350 to 0.294).
+0.614 to about 0.35, while accuracy stayed near 0.98. The V1 cleaning treatment, median
+imputation followed by IQR clipping, recovered part of the missingness loss (F1 0.359 to 0.400
+at 20% missing). Clipping did not recover the noise loss in that split (F1 0.350 to 0.294).
 
 Version 2 tests whether those findings survive five additional splits, separates imputation
 from clipping in a 2×2 ablation, and adds a majority-class baseline, a training-only
@@ -200,8 +201,9 @@ Mean over five corruption seeds; A is deterministic.
 | B combined 10% | 0.9737 | 0.9201 | 0.2500 | 0.3919 | 0.9632 | 0.7267 |
 | C combined 10% | 0.9740 | 0.8931 | 0.2676 | 0.4114 | 0.9643 | 0.7003 |
 
-V1 read this as: damage hurts detection; imputation helps missingness; clipping hurts noise
-and costs a little on clean data. V2 tests the last two claims.
+V1 read this as: damage hurts detection; the combined treatment helps missingness; clipping
+hurts noise and costs a little on clean data. Because V1 bundled imputation and clipping, its
+tables cannot separate the two; V2 does that in the ablation below.
 
 ![Accuracy and recall](../results/v2/figures/v2_fig01_accuracy_illusion.png)
 

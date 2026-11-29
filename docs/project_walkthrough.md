@@ -244,8 +244,9 @@ biased in that case.
 - `notebooks/03_data_corruption.ipynb` and `04_data_cleaning.ipynb`.
 - `results/paired_differences.csv`: the measured effect of each treatment.
 
-Measured: imputation improves F1 at 10% and 20% missing cells; clipping lowers F1 under
-noise at all three levels and also lowers F1 on clean data.
+Measured in V1: the combined treatment improves F1 at 10% and 20% missing cells; clipping
+lowers F1 under noise at all three levels and also lowers F1 on clean data. The V2 ablation
+later shows that the missingness gain belongs to imputation and that clipping works against it.
 
 ### Exercise
 
@@ -661,7 +662,7 @@ starting point.
 
 # V2 Addendum: robustness, attribution and honest contradiction
 
-V1 ended with three claims: damage hurts detection, imputation helps, clipping hurts. V2 tests
+V1 ended with three claims: damage hurts detection, the combined treatment helps missingness, clipping hurts. V2 tests
 them. One survives, one weakens, one is withdrawn. That process is the most valuable part of
 the project to understand, so it has its own modules.
 
