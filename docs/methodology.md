@@ -425,9 +425,14 @@ selected by five-fold stratified cross-validation **inside the training data**:
    threshold (fewer alarms);
 5. refit on all training rows and evaluate the test set at 0.5 and at the selected threshold.
 
-`thresholds.select_threshold_cv` takes no test argument, and a test asserts that. Selecting a
-threshold to maximise F1 makes the test F1 at that threshold optimistic for that rule; the
-report says so and reports precision and recall separately.
+`thresholds.select_threshold_cv` takes no test argument, and a test asserts that.
+
+Two different quantities are involved. The out-of-fold F1 used to choose among candidate
+thresholds may be optimistically biased, because many candidates are compared on the same
+predictions. The test metrics are measured on a partition that selection never sees, so they
+are not contaminated; they estimate the performance of this selection procedure on held-out
+data, not the performance of a threshold fixed in advance. Precision and recall are reported
+separately so the trade-off is visible.
 
 ## 20. Statistical approach
 

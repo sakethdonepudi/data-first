@@ -1,6 +1,5 @@
 """Majority-class baseline behaviour and its documented conventions."""
 
-import math
 import unittest
 
 import numpy as np
@@ -38,8 +37,10 @@ class TestMajorityBaseline(unittest.TestCase):
         self.assertEqual(self.metrics["false_negatives"], 68)
         self.assertEqual(self.metrics["true_negatives"], 1_932)
 
-    def test_roc_auc_is_undefined_not_guessed(self):
-        self.assertTrue(math.isnan(self.metrics["roc_auc"]))
+    def test_roc_auc_uses_the_constant_score_convention(self):
+        # A constant score cannot rank records. With both classes present,
+        # ROC-AUC is 0.5 by the standard convention, not undefined.
+        self.assertAlmostEqual(self.metrics["roc_auc"], 0.5)
 
     def test_average_precision_equals_prevalence_for_constant_scores(self):
         prevalence = self.split["test_positive_rate"]

@@ -1,7 +1,7 @@
 # DATAFIRST: When Cleaning Data Helps, and When It Hurts
 
-**From Data Cleaning to Machine Learning: an experimental study of data quality and
-predictive performance.**
+**A controlled empirical study of training data quality and machine learning performance in
+industrial predictive maintenance.**
 
 This title is not a claim that data cleaning matters more than model choice. The project
 holds one model fixed, a Random Forest, and varies only the quality of its training data and
@@ -25,30 +25,34 @@ Corruption is either missing cells (5/10/20% of numeric training cells) or measu
 clipping. Every model is scored once on an untouched test set, at a fixed threshold and at a
 threshold chosen by training-only cross-validation.
 
-## What was found
+## Four findings
 
-- **Accuracy is almost useless here.** Every condition, including a model that never predicts
-  a failure, scores between 0.966 and 0.981. F1 over the same conditions ranges from 0.294 to
-  0.614.
-- **Damage hurts detection.** F1 falls from 0.614 on clean data to about 0.35 at 20% missing
-  cells or 20% noise. Recall falls from 0.456 to about 0.22.
-- **Median imputation works for missing cells, and the effect is robust.** F1 0.359 → 0.417 in
-  the ablation; it improved in all five additional splits, mean +0.065 (range +0.019 to
-  +0.113).
-- **IQR clipping is not a repair for diffuse noise.** It lowers F1 in the original split
-  (0.350 → 0.294) and in the ablation (−0.056), but across five additional splits the sign is
-  mixed: two positive, three negative, mean −0.039.
-- **The cost of clipping clean data did not replicate.** V1 measured −0.014 F1. Across five new
-  splits the mean is +0.010, with three positive, one negative and one zero. The general claim
-  is withdrawn.
-- **Much of the "detection loss" is a threshold effect.** ROC-AUC stays near 0.96. A threshold
-  chosen without the test set raises recall for corrupted models from about 0.22 to 0.63–0.74,
-  at a precision cost of 0.28–0.32.
+1. **The accuracy illusion.** Every condition, including a model that never predicts failure,
+   scores between 0.966 and 0.981 accuracy. Over the same conditions F1 ranges from 0.294 to
+   0.614, and recall from 0.00 to 0.456. Accuracy cannot tell a working model from a useless
+   one, so it is reported only as context.
+
+2. **Missing-data remediation works, and the result is robust.** Damage lowers F1 from 0.614 on
+   clean data to about 0.35 at 20% missing cells or 20% noise. Median imputation recovers part
+   of the missingness loss: 0.359 to 0.417 imputation-only in the ablation, and a gain in all
+   five additional splits (mean +0.065, range +0.019 to +0.113).
+
+3. **Clipping results are mixed across additional splits.** IQR clipping lowered F1 in the
+   original split (0.350 to 0.294 at 20% noise) and in the ablation (−0.056), but across five
+   additional splits the direction changed: two positive, three negative, mean −0.039. The
+   apparent cost on clean data also did not replicate (mean +0.010). It is not a reliable
+   repair for diffuse noise.
+
+4. **Classification threshold trade-offs.** ROC-AUC stays near 0.96 while recall at the 0.5
+   threshold falls to 0.18–0.22 for the damaged conditions. A threshold selected by
+   training-only cross-validation raises recall to 0.62–0.74, at a precision cost of
+   0.28–0.32. Much of the apparent detection loss is an operating-point effect, not a ranking
+   collapse.
 
 The honest summary: cleaning helped when it matched the kind of damage. Imputation is a
 partial, robust repair for missing cells. Outlier clipping is not a reliable repair for
-measurement noise, but its measured harm is smaller and less consistent than the first round
-of results suggested.
+measurement noise, and its measured harm is smaller and less consistent than the first round
+suggested.
 
 ![Accuracy says every model is fine. Recall does not.](results/v2/figures/v2_fig01_accuracy_illusion.png)
 
@@ -196,7 +200,7 @@ data-first/
 | [Technical report](docs/technical_report.md) | Full method, results, discussion, limitations |
 | [Methodology](docs/methodology.md) | Why each design decision was made, and what changed in V2 |
 | [V1 audit](docs/v1_v2_audit.md) | Independent check of the first implementation |
-| [Hypotheses](docs/hypotheses_v2.md) | What was predicted before V2, and what would falsify it |
+| [Hypotheses](docs/hypotheses_v2.md) | What was predicted before V2, and what would count against it |
 | [Reviewer simulation](docs/reviewer_simulation.md) | Twenty issues, their severity and resolution |
 | [Data dictionary](docs/data_dictionary.md) | Every column, role and measured statistic |
 | [Literature review](references/literature_review.md) | Anchor paper and supporting work, citations verified |

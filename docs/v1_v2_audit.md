@@ -195,7 +195,7 @@ difference between them.
 |---|---|
 | Accuracy | correct |
 | Precision / recall / F1 | correct, `zero_division=0` |
-| ROC-AUC | correct; undefined for constant scores |
+| ROC-AUC | correct; constant scores use the 0.5 convention when both classes are present |
 | Average precision | `average_precision_score`, step interpolation |
 | Confusion matrix | correct; sums checked |
 | Threshold | 0.5 fixed in all runs |

@@ -39,7 +39,7 @@ loss is clipping's, with clipping also offsetting part of the imputation gain.
 **Evidence:** V1 compared accuracy against a hand-computed 96.6% figure in prose only.
 **Problem:** a formal baseline is the standard reference for an imbalanced problem.
 **Correction:** `src/baselines.py` evaluates the constant predictor with the same function
-and reports all metrics, including the undefined ROC-AUC convention.
+and reports all metrics, including the constant-score ROC-AUC convention (0.5).
 **Status:** Resolved.
 
 ## R4. Fixed threshold confounds operating point with model quality
@@ -52,8 +52,9 @@ ranking effect.
 reports both operating points.
 **Status:** Resolved, and the result is important: much of the recall loss is recoverable by
 threshold, at a precision cost.
-**Remaining:** selecting the threshold to maximise out-of-fold F1 makes F1 optimistically
-biased relative to a threshold chosen for another criterion. The report states this.
+**Remaining:** the out-of-fold F1 used to choose among candidate thresholds may be
+optimistically biased; the held-out test metrics are not contaminated by selection. The report
+states this distinction.
 
 ## R5. V1 overclaimed the clipping cost on clean data
 
@@ -231,11 +232,12 @@ flags disagree in 27 rows.
 **Severity:** Medium
 **Evidence:** `select_threshold_cv` maximises out-of-fold F1; the test table then reports F1
 at that threshold.
-**Problem:** the test F1 at the selected threshold is optimistically biased relative to an
-unseen threshold criterion, though not relative to the test set, which was never used.
-**Correction:** the report states that the comparison is between operating points and that
-the selected threshold is tuned for F1 specifically. Recall and precision are reported
-separately so the trade-off is visible.
+**Problem:** comparing many candidate thresholds on the same out-of-fold predictions can make
+the winning out-of-fold F1 optimistic. This affects the selection estimate, not the held-out
+test evaluation, which uses data the selector never sees.
+**Correction:** the report distinguishes the two quantities and states that the comparison is
+between operating points, with the threshold tuned for F1 specifically. Recall and precision
+are reported separately so the trade-off is visible.
 **Status:** Documented.
 
 ---

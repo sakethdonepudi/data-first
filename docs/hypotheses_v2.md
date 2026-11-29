@@ -39,7 +39,7 @@ majority-class baseline and the reference model.
 
 **Predicted direction:** accuracy range across conditions < 0.02; recall range > 0.20.
 
-**Falsified if:** accuracy moves by more than 0.02 while recall moves by less than 0.10.
+**Would not support the hypothesis if:** accuracy moves by more than 0.02 while recall moves by less than 0.10.
 
 ### H2 — Split robustness
 
@@ -51,7 +51,7 @@ majority-class baseline and the reference model.
 **Predicted direction:** imputation helps in at least 4 of 5 splits; clipping hurts in at
 least 4 of 5 splits.
 
-**Falsified if:** either mechanism changes sign in 2 or more splits.
+**Would not support the hypothesis if:** either mechanism changes sign in 2 or more splits.
 
 ### H3 — Mechanism dependence of remediation
 
@@ -62,7 +62,7 @@ clipping under noise, in the same experiment.
 
 **Predicted direction:** imputation difference > 0; clipping difference < 0.
 
-**Falsified if:** both differences have the same sign, or either is indistinguishable from
+**Would not support the hypothesis if:** both differences have the same sign, or either is indistinguishable from
 zero across splits.
 
 ### H4 — Generic preprocessing can remove useful information
@@ -74,7 +74,7 @@ corruption.
 
 **Predicted direction:** negative in at least 3 of 6 splits.
 
-**Falsified if:** the difference is positive or zero in most splits.
+**Would not support the hypothesis if:** the difference is positive or zero in most splits.
 
 ### H5 — Ablation attribution
 
@@ -89,7 +89,7 @@ corrupted datasets.
 - noise: clip-on arms ≤ clip-off arms, and imputation on/off is identical because there
   are no missing cells.
 
-**Falsified if:** clipping contributes more than imputation under missingness, or
+**Would not support the hypothesis if:** clipping contributes more than imputation under missingness, or
 imputation changes results under noise.
 
 ### H6 — Threshold dependence
@@ -103,7 +103,7 @@ training-only threshold improves recall at a precision cost.
 **Predicted direction:** the selected threshold is below 0.5 for most conditions; recall
 and F1 rise; precision falls.
 
-**Falsified if:** the selected threshold does not change recall meaningfully (< 0.02) or if
+**Would not support the hypothesis if:** the selected threshold does not change recall meaningfully (< 0.02) or if
 selection is unstable across corruption seeds.
 
 ### H7 — Physical consistency
@@ -118,7 +118,7 @@ mechanisms at 10% noise.
 **Predicted direction:** independent noise inflates the gap SD and pushes power outside the
 band; coupled noise preserves both. F1 differs between mechanisms.
 
-**Falsified if:** the invariants are not preserved, or F1 is identical.
+**Would not support the hypothesis if:** the invariants are not preserved, or F1 is identical.
 
 ### H8 — Statistical honesty
 
@@ -134,7 +134,7 @@ populations. No significance tests.
 
 | Analysis | Unit of resampling | Reported |
 |---|---|---|
-| Majority baseline | none (one test set) | all metrics, confusion matrix, AP, ROC undefined |
+| Majority baseline | none (one test set) | all metrics, confusion matrix, AP, ROC-AUC 0.5 by convention |
 | Multi-split robustness | split (n = 5) | per-split metrics, mean, SD, range, direction counts |
 | Ablation | corruption seed (n = 5) | F1 by arm, matched differences, counts of positive/negative |
 | Physical consistency | none (deterministic given seed) | gap SD, correlations, ranges, power band share |

@@ -13,7 +13,7 @@ evaluation.
 **Evidence for the score**
 
 - One measurable primary question, five secondary questions, and eight hypotheses with
-  predicted directions and falsification conditions, committed before the V2 run
+  predicted directions and conditions that would count against them, committed before the V2 run
   (`docs/hypotheses_v2.md`).
 - The question comes from the author's professional work with industrial data, not from a
   tutorial.
@@ -41,7 +41,7 @@ evaluation.
   the independent one.
 - Statistical claims match the design: descriptive summaries and bootstrap intervals over the
   actual resampling unit, no p-values.
-- Two V1 claims were contradicted by V2 and are reported as contradicted.
+- Two V1 claims were not consistently supported across the additional splits and are reported as such.
 
 **Deductions**
 

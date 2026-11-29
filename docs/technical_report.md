@@ -72,16 +72,16 @@ training data contains missing values and measurement errors?
 4. Can generic preprocessing remove useful predictive information?
 5. Does the classification threshold influence observed deterioration?
 
-Hypotheses were written before the V2 experiments, with predicted directions and falsification
-conditions, in `docs/hypotheses_v2.md`. In summary: accuracy insensitive while recall falls
+Hypotheses were written before the V2 experiments, with predicted directions and conditions
+that would count against them, in `docs/hypotheses_v2.md`. In summary: accuracy insensitive while recall falls
 (H1); imputation helps across splits (H2); classification depends on mechanism (H3); clipping
 costs something on clean data (H4); ablation attributes gains to imputation and losses to
 clipping (H5); a training-only threshold raises recall at a precision cost (H6); independent
 noise breaks physical relationships (H7); and five seeds are too few for formal inference
 (H8).
 
-Two hypotheses were contradicted. H4 did not replicate, and the clipping half of H2 was
-directionally inconsistent. Those results are in Section 8.
+Two hypotheses were not consistently supported across the additional splits. H4 did not
+replicate, and the clipping half of H2 changed sign. Those results are in Section 8.
 
 ## 3. Related work
 
@@ -215,7 +215,7 @@ The constant "no failure" predictor on the same 2,000 test rows:
 | Precision | 0.0000 (no predicted positives; defined as 0) |
 | Recall | 0.0000 |
 | F1 | 0.0000 |
-| ROC-AUC | undefined (constant score) |
+| ROC-AUC | 0.5000 (constant-score convention) |
 | Average precision | 0.0340 (equals the positive rate) |
 | Confusion matrix | 1,932 TN, 0 FP, 68 FN, 0 TP |
 
@@ -308,9 +308,7 @@ Two conclusions follow, both limited:
 2. Threshold adjustment is not a free fix. It buys recall by accepting more false alarms, and
    a maintenance team may prefer the conservative operating point depending on costs.
 
-The threshold was selected to maximise out-of-fold F1, so the test F1 at that threshold is
-optimistically biased for an F1-selection rule. It is not biased by test data. Precision and
-recall are reported separately so the trade-off is visible.
+Threshold selection uses training data only. Because several candidate thresholds are compared on the same out-of-fold predictions, the winning out-of-fold F1 can be optimistically biased as an estimate of that threshold's performance. That optimism applies to the validation estimate used for selection. The test partition is untouched and is never used in selection, so the reported test metrics are not contaminated by it. They describe the performance of this selection procedure on held-out data, not the performance of a threshold fixed in advance. Precision and recall are reported separately so the trade-off is visible.
 
 ![PR and ROC curves](../results/v2/figures/v2_fig08_pr_roc.png)
 
@@ -412,7 +410,9 @@ resolution limit.
 5. **One dataset.** Five splits and five seeds of the same 10,000 records are repeated designs,
    not independent populations.
 6. **Small test set.** 68 failures; one record moves recall by 1.5 points.
-7. **Threshold selection optimises F1.** Test F1 at that threshold is optimistic for that rule.
+7. **Threshold selection compares candidate thresholds.** The out-of-fold F1 used for
+   selection may be optimistically biased; test metrics are measured on held-out data and are
+   not contaminated by selection.
 8. **Test set untransformed.** Deployment would apply imputation and clipping at inference.
 9. **No significance claims.** Descriptive statistics and bootstrap intervals only.
 10. **Recovery ratios are unstable** when the denominator is small; raw differences are the

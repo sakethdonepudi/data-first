@@ -86,7 +86,7 @@ class TestV2Results(unittest.TestCase):
         self.assertEqual(int(row["false_negatives"]), 68)
         self.assertEqual(float(row["recall"]), 0.0)
         self.assertAlmostEqual(float(row["accuracy"]), 1 - 68 / 2000, places=12)
-        self.assertTrue(np.isnan(row["roc_auc"]))
+        self.assertAlmostEqual(float(row["roc_auc"]), 0.5)
 
     # --- ablation ----------------------------------------------------------
     def test_ablation_is_matched_and_complete(self):

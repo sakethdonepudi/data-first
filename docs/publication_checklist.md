@@ -52,7 +52,7 @@ LinkedIn. Publication requires the author's explicit approval.
 | Majority baseline with explicit conventions | Done | `src/baselines.py`, tests |
 | Statistics match the resampling unit | Done | split vs seed, report |
 | No significance tests | Done | stated in report and methodology |
-| V1 claims corrected where contradicted | Done | audited table in methodology |
+| V1 claims corrected where not consistently supported | Done | audited table in methodology |
 
 ## 4. Execution
 
@@ -149,6 +149,6 @@ stated in the literature review, and no supervision or affiliation is implied.
 | Single dataset, one model family | External validity | Stated everywhere, not claimed otherwise |
 | Clipping effect split-dependent | V1 claim weakened | Reported as mixed, not selected away |
 | Class weighting untested | Absolute metrics depend on it | Documented limitation |
-| Threshold tuned for F1 | Test F1 optimistic for that rule | Stated with precision/recall reported |
+| Threshold tuned for F1 | Out-of-fold selection estimate may be optimistic; test metrics untouched | Stated precisely, precision/recall reported |
 | Notebook prose has fixed numbers | Drift on rerun | V1 artefacts frozen; documented |
 | V1 metadata points at pre-results commit | Reader confusion | Explained in `results/v1/README.md` |
