@@ -62,6 +62,10 @@ def _git_commit():
     return _git_value(["rev-parse", "HEAD"])
 
 
+def _git_status() -> str:
+    return _git_value(["status", "--porcelain"]) or ""
+
+
 def _git_dirty():
     status = _git_value(["status", "--porcelain"])
     return None if status is None else bool(status)
@@ -87,6 +91,7 @@ def _metadata(out_dir: Path, smoke: bool, settings: dict) -> dict:
         "smoke_run": smoke,
         "source_commit": _git_commit(),
         "working_tree_dirty_before_run": _git_dirty(),
+        "working_tree_status_before_run": _git_status()[:2000],
         "note": (
             "source_commit is the checked-out commit when the suite started. Result files "
             "created after this point are not part of that commit, which avoids circular metadata."
