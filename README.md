@@ -171,12 +171,6 @@ Code and analysis: MIT, see [LICENSE](LICENSE).
 Dataset: AI4I 2020 Predictive Maintenance Dataset, UCI Machine Learning Repository, CC BY 4.0,
 https://doi.org/10.24432/C5HS5C. Not redistributed; the loader verifies its checksum.
 
-## AI-assisted development
-
-Implementation, experiment scaffolding and drafting were developed with AI assistance. The
-author retains responsibility for the design, interpretation and review. The study of the
-methods continues.
-
 ---
 
 *Saketh Donepudi, 2026. Independent study. Not affiliated with, supervised by, or endorsed by
