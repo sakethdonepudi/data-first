@@ -173,7 +173,9 @@ def run_threshold_experiment(
                 }
             )
 
-            if seed == representative_seed:
+            # The clean condition has a single run with seed 0, so it is always
+            # the representative run for its curves.
+            if mechanism is None or seed == representative_seed:
                 fpr, tpr, roc_thresholds = roc_curve(y_test, y_score)
                 for f, t, th in zip(fpr, tpr, roc_thresholds):
                     curves.append(

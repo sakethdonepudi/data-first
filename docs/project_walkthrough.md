@@ -656,3 +656,159 @@ damage.
 
 Only after that should the LinkedIn drafts be treated as your own words rather than a
 starting point.
+
+---
+
+# V2 Addendum: robustness, attribution and honest contradiction
+
+V1 ended with three claims: damage hurts detection, imputation helps, clipping hurts. V2 tests
+them. One survives, one weakens, one is withdrawn. That process is the most valuable part of
+the project to understand, so it has its own modules.
+
+The fifty-question defence set is in `docs/LEARN_DATAFIRST.md`, which supersedes the thirty-eight
+questions above as the main self-test. The V1 questions remain as a subset.
+
+## Module 10 — Multiple splits and robustness
+
+### Intuition
+
+A single train/test split is one sample of the modelling problem. Changing the split changes
+which rows are learned from and which are scored, so a difference between two conditions can be
+partly a property of that split. Repeating the design across several splits is the cheapest way
+to see whether a direction is stable.
+
+This is not the same as having independent datasets. Five overlapping partitions of the same
+10,000 records share most rows, so they are repeated designs, not replicates from a population.
+
+### In the project
+
+- `src/robustness.py`, `docs/hypotheses_v2.md`.
+- `results/v2/robustness_deltas.csv`, one difference per split.
+- Figure `v2_fig06_split_robustness.png`.
+
+### Exercise
+
+1. Read the five deltas for imputation and for clipping. Count the signs by hand and compare
+   with the figure caption.
+2. Explain why the standard deviation across splits is not a standard error.
+3. Compute what the result would look like if you had reported only the split with the largest
+   clipping loss. Then explain why that would be wrong.
+
+### Questions
+
+1. Why are two corruption seeds inside one split not independent observations?
+2. What does a bootstrap interval over five splits actually describe?
+3. Why can a mean be negative while the effect is called "not robust"?
+
+### Expected outcome
+
+You can explain repeated designs, matched comparisons across splits, and the difference between
+consistency and statistical significance.
+
+## Module 11 — Ablation and attribution
+
+### Intuition
+
+If a treatment has two parts, comparing "both" with "neither" cannot tell you which part acted.
+A 2×2 design does: imputation on/off crossed with clipping on/off, on the same corrupted data.
+
+Attribution still has limits. A performance change is consistent with a mechanism; it does not
+prove one. The clipping result is explained by tail removal, but the experiment measures
+performance, not the information content of the removed values.
+
+### In the project
+
+- `src/ablation.py`, `results/v2/ablation_summary.csv`, `v2_fig07_ablation.png`.
+- The clean control: clipping alone costs 0.014 F1 on the original split.
+
+### Exercise
+
+1. Reproduce the missingness row of the ablation table from `ablation_results.csv`.
+2. Verify that under noise, imputation-on and imputation-off are numerically identical, and
+   explain why they must be.
+3. For the combined condition, check whether the effects are additive. If not, where does the
+   interaction appear?
+
+### Questions
+
+1. Why must all four arms see the same corrupted rows?
+2. What does it mean that "impute only" beats "impute + clip" under missingness?
+3. Which causal claim is supported by the ablation, and which is not?
+
+### Expected outcome
+
+You can design and read a factorial comparison, and state its inferential limits.
+
+## Module 12 — Thresholds, ranking and operating points
+
+### Intuition
+
+A classifier outputs a score. A threshold turns scores into labels. Precision, recall and F1
+depend on that choice; ROC-AUC and average precision do not. A model can rank well and still
+look bad at a badly chosen threshold.
+
+Selecting a threshold on the test set is leakage. Selecting it by cross-validation inside the
+training data is legitimate, but if the criterion is F1 then the test F1 at that threshold is
+optimistic for that rule.
+
+### In the project
+
+- `src/thresholds.py`, `results/v2/threshold_results.csv`, `v2_fig08_pr_roc.png`.
+- Selected thresholds cluster around 0.22–0.29, far below 0.5.
+
+### Exercise
+
+1. Recompute recall at 0.5 and at the selected threshold for one condition from the stored
+   scores.
+2. Plot the precision-recall curve for the clean model and mark both operating points.
+3. Explain why the selected threshold is lower for the class-weighted model.
+
+### Questions
+
+1. Why does lowering the threshold raise recall and lower precision?
+2. Why is ROC-AUC unchanged when the threshold changes?
+3. Why is "the corrupted model detects fewer failures" incomplete without naming the threshold?
+
+### Expected outcome
+
+You can separate ranking quality from operating-point performance and explain leakage in
+threshold selection.
+
+## Module 13 — Physical consistency and statistical honesty
+
+### Intuition
+
+Corruption is a model of a data problem, and a bad model of the problem can change the
+conclusion. Adding noise independently to coupled measurements creates records no machine would
+produce. Measuring that is part of validating the experiment.
+
+Statistics has to match the design. Resampling five seeds describes sensitivity to the simulated
+damage. It does not estimate uncertainty about factories, and it does not license a p-value.
+
+### In the project
+
+- `src/corruption.py::inject_coupled_noise`, `src/physics.py`.
+- `results/v2/physical_diagnostics.csv`, `coupled_noise_results.csv`.
+- `src/statistics.py`, `results/v2/statistics_summary.csv`.
+- `v2_fig09_physical_consistency.png`.
+
+### Exercise
+
+1. Verify from the diagnostics that coupled noise preserves the temperature gap and the power
+   distribution, while independent noise does not.
+2. Compare the induced standard deviations of each feature under both mechanisms. Which feature
+   is least comparable, and why?
+3. Rewrite one sentence from the report so that it states an observation rather than a
+   mechanism.
+
+### Questions
+
+1. Why is a physically consistent corruption not automatically a realistic one?
+2. What is the resampling unit for the split-level interval, and why not the run?
+3. Distinguish observed effect, consistency, uncertainty, significance and practical
+   significance using this project's numbers.
+
+### Expected outcome
+
+You can audit whether a simulation supports the claim built on it, and report descriptive
+statistics without inflating them into inference.

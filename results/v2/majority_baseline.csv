@@ -1,0 +1,2 @@
+condition,threshold,accuracy,precision,recall,f1,roc_auc,average_precision,true_negatives,false_positives,false_negatives,true_positives,n_test,n_predicted_positive,n_test_failures,note
+majority_class,0.5,0.966,0.0,0.0,0.0,,0.034,1932,0,68,0,2000,0,68,constant prediction; ROC-AUC undefined

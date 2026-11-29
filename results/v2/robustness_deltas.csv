@@ -1,0 +1,16 @@
+split_seed,comparison,delta_f1
+2024,imputation_under_missingness,0.09019303393221167
+2024,clipping_under_noise,-0.046503306610044315
+2024,clipping_on_clean_data,0.012578616352201255
+2025,imputation_under_missingness,0.11282680856324273
+2025,clipping_under_noise,0.026732467891652623
+2025,clipping_on_clean_data,0.020618556701030966
+2026,imputation_under_missingness,0.041898405635891756
+2026,clipping_under_noise,-0.12323900758387424
+2026,clipping_on_clean_data,-0.02539912917271403
+2027,imputation_under_missingness,0.061015248105227904
+2027,clipping_under_noise,8.870169022973107e-05
+2027,clipping_on_clean_data,0.0
+2028,imputation_under_missingness,0.01863259702072856
+2028,clipping_under_noise,-0.05210380787129976
+2028,clipping_on_clean_data,0.039999999999999925

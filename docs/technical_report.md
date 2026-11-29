@@ -467,8 +467,8 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/0*.ipynb
 ```
 
 V2 records its source commit, environment, dataset checksum, split seeds, corruption seeds and
-model settings in `results/v2/run_metadata.json`. A second full run produced identical metrics
-to the first; see the final report for the exact comparison.
+model settings in `results/v2/run_metadata.json`. A second full run produced identical metrics: the
+worst absolute difference across every numeric result column of every V2 table was 0.0.
 
 ## Appendix: comparison with the anchor paper
 

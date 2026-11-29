@@ -227,3 +227,45 @@ opening and closing in my own words, and check every claim about my own experien
 2. Why does the IQR fence flag legitimate values in a normal distribution?
 3. When is a 0.02 change in F1 meaningful, and when is it one test record?
 4. What would make this experiment's conclusion unsafe to transfer to a real factory?
+
+---
+
+## Phase 10 — V2 robustness and validation
+
+**Date:** 2026-11-29
+
+### What was added
+
+- Five additional train-test splits, fixed before the run.
+- A 2×2 ablation separating imputation from clipping.
+- A majority-class baseline.
+- A threshold chosen by cross-validation inside the training data.
+- A physically coupled noise mechanism, plus diagnostics for the independent one.
+- Descriptive statistics with bootstrap intervals over the seed or split.
+
+### What changed in my understanding of the results
+
+The imputation effect survived: it improved F1 in all five new splits. The clipping effect did
+not survive as a general claim. The direction was mixed across splits, and the cost of clipping
+clean data did not replicate.
+
+That means the honest conclusion is narrower than the first round suggested. I need to be able
+to explain why a result can be real in one split and not robust across splits, and why that is
+not the same as the result being wrong.
+
+The threshold analysis added a second correction: much of the recall loss at 0.5 is an
+operating-point effect. Ranking quality stayed high.
+
+### Questions I should be able to answer
+
+1. Why are five overlapping splits not five independent samples?
+2. Why does the ablation support attributing the missingness gain to imputation?
+3. Why is selecting a threshold on the test set leakage, and what makes cross-validation
+   different?
+4. Why can a physically consistent simulation still be unrealistic?
+5. What is the difference between an effect being real and being robust?
+
+### My notes
+
+_To be written after Modules 10–13 of the walkthrough and the V2 questions in
+`docs/LEARN_DATAFIRST.md`._

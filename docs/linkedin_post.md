@@ -1,36 +1,34 @@
 # LinkedIn launch post
 
-*Draft. To be reviewed and, if necessary, rewritten in the author's own voice before
-publication.*
+*Draft. Claims about personal understanding remain provisional until the study phase is
+complete.*
 
 ---
 
-Does cleaning your data always make your model better?
+A model that predicts "no failure" every time scored 96.6% accuracy on my test data. It caught
+zero failures.
 
-I have spent much of my career around industrial data, where deciding whether a reading can
-be trusted is part of the job. So I ran a controlled experiment on 10,000 machine records:
-train one model on clean data, on deliberately damaged data, and on the same damaged data
-after basic cleaning.
+That is why I ran a controlled experiment on data quality instead of trusting a single metric.
 
-Two results stood out.
+Using 10,000 industrial machine records, I trained one Random Forest on clean data, on
+deliberately damaged data, and on the same damaged data after cleaning. F1 fell from 0.61 to
+about 0.35 when 20% of training cells were missing or measurement noise was large. Accuracy
+stayed near 0.98 throughout.
 
-Median imputation helped when values were missing. At 20% of cells removed, F1 rose from
-0.36 to 0.40.
+Median imputation helped with missing values: F1 rose from 0.36 to 0.42. Outlier clipping did
+not help with noise. In the first round it hurt, but when I repeated the experiment on five
+more splits the direction was mixed, so I report it as unreliable rather than proven.
 
-Outlier clipping did not help with measurement noise. It lowered F1 at every level tested,
-and applying the same clipping to clean data lowered F1 from 0.61 to 0.60. It removes the
-tail values that carry failure signal.
+Limitations: one synthetic dataset, one model, simulated damage, 68 test failures, and no
+significance claims.
 
-Limitation: one synthetic dataset, one model, simulated damage, and small differences. I
-report the spread across seeds rather than claiming significance.
-
-Full code, notebooks and results:
+Full code, results and an honest write-up:
 https://github.com/sakethdonepudi/data-first
 
-If you work with messy industrial data, I would like to hear whether this matches your
-experience, especially where cleaning made things worse.
+If you work with messy industrial data, I would like to know whether cleaning has ever made
+your results worse, and how you noticed.
 
-Suggested image: `results/v1/figures/fig10_recovery.png`, which shows the effect of cleaning
-for each damaged dataset, with negative bars where cleaning hurt.
+Suggested image: `results/v2/figures/v2_fig01_accuracy_illusion.png`. It shows four models
+scoring 0.97 to 0.98 accuracy while recall ranges from 0.00 to 0.46.
 
 #DataScience #MachineLearning #DataQuality #DataCleaning #PredictiveMaintenance

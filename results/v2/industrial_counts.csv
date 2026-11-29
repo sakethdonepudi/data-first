@@ -1,0 +1,8 @@
+condition,corruption_seed,test_failures,detected_failures,missed_failures,false_alarms,correct_non_failures,recall,precision,hypothetical_cost_usd,cost_note
+A original,0,68,31,37,2,1930,0.45588235294117646,0.9393939393939394,371000,"illustrative only: 10000 per missed failure, 500 per false alarm"
+B missing 20%,101,68,17,51,3,1929,0.25,0.85,511500,"illustrative only: 10000 per missed failure, 500 per false alarm"
+C missing 20% (impute + clip),101,68,22,46,5,1927,0.3235294117647059,0.8148148148148148,462500,"illustrative only: 10000 per missed failure, 500 per false alarm"
+C missing 20% (impute only),101,68,20,48,5,1927,0.29411764705882354,0.8,482500,"illustrative only: 10000 per missed failure, 500 per false alarm"
+B noise 20%,101,68,15,53,1,1931,0.22058823529411764,0.9375,530500,"illustrative only: 10000 per missed failure, 500 per false alarm"
+C noise 20% (impute + clip),101,68,13,55,1,1931,0.19117647058823528,0.9285714285714286,550500,"illustrative only: 10000 per missed failure, 500 per false alarm"
+C noise 20% (clip only),101,68,13,55,1,1931,0.19117647058823528,0.9285714285714286,550500,"illustrative only: 10000 per missed failure, 500 per false alarm"

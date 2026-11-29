@@ -335,3 +335,136 @@ training times differed, as expected.
 - A second model family, to check whether the conclusion is model-specific.
 - Structured missingness (whole rows, whole sensors, values missing when extreme) to move
   from MCAR towards realistic MAR/MNAR patterns.
+
+---
+
+# V2 Addendum: robustness, attribution and corrections
+
+V2 does not replace the design above. It keeps the V1 split, model, corruption definitions
+and results frozen under `results/v1/`, and adds a second round of experiments under
+`results/v2/`. Hypotheses and the analysis plan were committed before the V2 run
+(`docs/hypotheses_v2.md`).
+
+## 16. Additional splits
+
+Five predetermined stratified 80/20 splits (seeds 2024–2028) are created with the same
+`train_test_split` call and stored separately as row indices. Seed 42 keeps its original
+filename and rows, so V1 remains reproducible.
+
+Each new split runs a focused condition set rather than every V1 level:
+
+| Condition | Training data |
+|---|---|
+| A | Clean |
+| A + clipping | Clean, with the cleaning pipeline applied |
+| B missing 20% | 20% of numeric cells removed |
+| C missing 20% | Same corrupted data, median imputation only |
+| B noise 20% | σ = 20% of feature SD |
+| C noise 20% | Same corrupted data, IQR clipping only |
+
+Two corruption seeds (101, 102) are used per corrupted condition; the two seeds share the
+same split, so they are not independent. The split is therefore the resampling unit for the
+across-split summary, not the individual run.
+
+Overlapping splits of one dataset are repeated designs, not independent populations. No
+significance test is performed.
+
+## 17. Remediation ablation
+
+The V1 condition C bundled imputation and clipping. V2 separates them in a 2×2 design on
+identical corrupted data:
+
+| Arm | Impute | Clip |
+|---|---|---|
+| none | no | no |
+| impute | yes | no |
+| clip | no | yes |
+| both | yes | yes |
+
+Each arm is fitted on the same corrupted training frame for a given condition and seed, then
+encoded with the same category levels and evaluated on the same test matrix. Comparisons are
+therefore matched by construction.
+
+`CleaningPipeline` gained `impute` and `clip` flags. With `clip=False` the pipeline stops
+after filling; with `impute=False` NaN is left for the forest and only the fence is applied.
+
+## 18. Coupled-noise sensitivity experiment
+
+V1 added independent Gaussian noise per feature, which breaks the 10 K temperature gap and
+the speed–torque power relationship. V2 adds a mechanism that preserves both:
+
+- a shared additive offset of `level × SD(air)` on both temperatures;
+- speed perturbed by `level × SD(speed)` with torque rescaled by `S / S'`, preserving
+  `torque × speed` exactly;
+- tool wear independent, as before.
+
+The induced marginal magnitudes are matched for air temperature, speed and tool wear, larger
+for process temperature (same absolute offset on a smaller-SD feature) and about half for
+torque (rescaled through the speed ratio). This residual mismatch is reported rather than
+hidden.
+
+**Correction recorded.** The first implementation used a lognormal multiplier with a 20%
+relative standard deviation. That perturbed speed and torque far more strongly than the
+independent mechanism, and its F1 (0.081) was not comparable. The defect was found by
+comparing induced standard deviations across mechanisms, corrected before interpretation, and
+is documented in `docs/reviewer_simulation.md` (R8).
+
+Neither mechanism is a validated sensor model. The comparison tests sensitivity to physical
+consistency, not realism.
+
+## 19. Threshold selection
+
+The default threshold stays 0.5 for every V1-comparable result. A second operating point is
+selected by five-fold stratified cross-validation **inside the training data**:
+
+1. split the training rows into five folds;
+2. within each fold, fit the arm's preprocessing on the fold's training portion, encode, fit
+   the forest, and predict the held-out fold;
+3. collect out-of-fold probabilities;
+4. choose the threshold that maximises out-of-fold F1, with ties resolved toward the higher
+   threshold (fewer alarms);
+5. refit on all training rows and evaluate the test set at 0.5 and at the selected threshold.
+
+`thresholds.select_threshold_cv` takes no test argument, and a test asserts that. Selecting a
+threshold to maximise F1 makes the test F1 at that threshold optimistic for that rule; the
+report says so and reports precision and recall separately.
+
+## 20. Statistical approach
+
+For matched differences the study reports mean, median, standard deviation, minimum, maximum,
+and counts of positive, negative and exactly zero differences. A percentile bootstrap
+interval (10,000 resamples, seed 42) is computed over the unit that was actually varied:
+corruption seeds within a condition, or splits across splits.
+
+Limitations stated explicitly:
+
+- five units produce a wide interval, and that is the correct representation of thin evidence;
+- bootstrap resampling of five seeds does not create population-level uncertainty;
+- overlapping splits are dependent;
+- no p-values are reported, because the design does not supply an independent sampling
+  process.
+
+## 21. Corrections to V1 claims
+
+| V1 statement | V2 evidence | Status |
+|---|---|---|
+| Clipping lowers F1 under noise | Mean −0.039 across splits, but 2 up / 3 down | Weakened: not directionally robust |
+| Clipping costs performance on clean data | Mean +0.010, 3 up / 1 down / 1 flat | Withdrawn as a general claim |
+| Imputation helps missingness | 5/5 splits positive, +0.065 mean | Confirmed |
+| Accuracy hides the damage | Accuracy 0.966–0.981 vs F1 0.294–0.614 | Confirmed |
+| Recall deteriorates because of data quality | Much of it is the 0.5 operating point | Qualified |
+
+The V1 figures and tables are unchanged. The corrections apply to interpretation, and the
+report distinguishes the two rounds throughout.
+
+## 22. Reproducibility of V2
+
+The V2 suite records, before execution, the source commit, working-tree state, Python and
+platform, package versions, dataset checksum, split seeds, corruption seeds, model
+configuration and threshold procedure in `results/v2/run_metadata.json`. The recorded commit
+is the code that was run; result files created after that commit are not part of it, which
+avoids circular metadata.
+
+Running the suite twice produced identical metrics. The comparison script checks every
+numeric column of every result table except training times, and the worst absolute difference
+is reported in the final report.

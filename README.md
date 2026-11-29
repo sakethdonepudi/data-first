@@ -1,300 +1,246 @@
-# DATAFIRST
+# DATAFIRST: When Cleaning Data Helps, and When It Hurts
 
-### From Data Cleaning to Machine Learning: An Experimental Study of Data Quality and Predictive Performance
+**From Data Cleaning to Machine Learning: an experimental study of data quality and
+predictive performance.**
 
-Can basic data cleansing improve a machine learning model when its training data is
-damaged? This repository answers that question with a small, fully reproducible
-experiment on the AI4I 2020 predictive maintenance dataset. One Random Forest
-configuration is trained under three conditions — clean data, corrupted data, and the
-same corrupted data after cleaning — and every model is scored once on the same untouched
-test set. The result is partly a confirmation and partly a negative finding: imputation
-recovers performance when values are missing, while outlier clipping does not repair
-measurement noise and carries a cost of its own.
+This title is not a claim that data cleaning matters more than model choice. The project
+holds one model fixed, a Random Forest, and varies only the quality of its training data and
+the cleaning applied to it. The question is when a data intervention helps, when it does
+nothing, and when it makes things worse.
 
 ---
 
-## Motivation
+## The question
 
-I have spent several years working with industrial databases, data processing and data
-cleansing, and now work as a data analyst. In that work, the hardest questions are rarely
-about model architecture. They are about whether a sensor reading can be trusted, whether
-a blank means "no measurement" or "no problem", and how much confidence a dashboard
-deserves when its inputs are imperfect.
+> Can appropriate data cleansing improve predictive performance when industrial training
+> data contains missing values and measurement errors?
 
-This project takes that professional question into a setting where it can be measured
-precisely: a dataset small enough to run end to end, large enough to be non-trivial, and
-synthetic enough that every injected error is known exactly. It is an introductory
-independent study, not faculty-supervised research, and it does not claim scientific
-novelty. Its value is methodological: a controlled comparison, reported honestly,
-including where the hypothesis fails.
+## What was done, in one paragraph
 
-## Research question
+The AI4I 2020 predictive maintenance dataset (10,000 synthetic records, 3.39% failures) is
+split once in V1 and five more times in V2. A single Random Forest configuration is trained
+on clean data, on deliberately corrupted data, and on the same corrupted data after cleaning.
+Corruption is either missing cells (5/10/20% of numeric training cells) or measurement noise
+(σ = 5/10/20% of each feature's standard deviation). Cleaning is median imputation plus IQR
+clipping. Every model is scored once on an untouched test set, at a fixed threshold and at a
+threshold chosen by training-only cross-validation.
 
-> Can basic data cleansing improve the predictive performance of a machine learning model
-> when its training data contains missing values and measurement errors?
+## What was found
 
-Secondary questions: how missing data and measurement noise each affect performance, how
-much of the loss simple preprocessing can recover, whether severity matters, and why
-accuracy alone misleads when failures are rare.
+- **Accuracy is almost useless here.** Every condition, including a model that never predicts
+  a failure, scores between 0.966 and 0.981. F1 over the same conditions ranges from 0.294 to
+  0.614.
+- **Damage hurts detection.** F1 falls from 0.614 on clean data to about 0.35 at 20% missing
+  cells or 20% noise. Recall falls from 0.456 to about 0.22.
+- **Median imputation works for missing cells, and the effect is robust.** F1 0.359 → 0.417 in
+  the ablation; it improved in all five additional splits, mean +0.065 (range +0.019 to
+  +0.113).
+- **IQR clipping is not a repair for diffuse noise.** It lowers F1 in the original split
+  (0.350 → 0.294) and in the ablation (−0.056), but across five additional splits the sign is
+  mixed: two positive, three negative, mean −0.039.
+- **The cost of clipping clean data did not replicate.** V1 measured −0.014 F1. Across five new
+  splits the mean is +0.010, with three positive, one negative and one zero. The general claim
+  is withdrawn.
+- **Much of the "detection loss" is a threshold effect.** ROC-AUC stays near 0.96. A threshold
+  chosen without the test set raises recall for corrupted models from about 0.22 to 0.63–0.74,
+  at a precision cost of 0.28–0.32.
+
+The honest summary: cleaning helped when it matched the kind of damage. Imputation is a
+partial, robust repair for missing cells. Outlier clipping is not a reliable repair for
+measurement noise, but its measured harm is smaller and less consistent than the first round
+of results suggested.
+
+![Accuracy says every model is fine. Recall does not.](results/v2/figures/v2_fig01_accuracy_illusion.png)
+
+## V1 and V2
+
+| | V1 | V2 |
+|---|---|---|
+| Purpose | Exploratory | Robustness and attribution |
+| Splits | 1 (seed 42) | 5 additional (seeds 2024–2028) |
+| Corruption seeds | 5 per condition | 2 per split, 5 per ablation |
+| Remediation | one combined treatment | 2×2 ablation: none / impute / clip / both |
+| Baseline | none | majority class, formally evaluated |
+| Threshold | 0.5 only | 0.5 plus training-only cross-validated |
+| Noise | independent only | independent plus physically coupled |
+| Statistics | counts and spread | counts, spread, bootstrap intervals |
+| Result | clipping hurts noise, costs on clean data | imputation robust; clipping claims weakened |
+
+V1 artefacts are frozen under [`results/v1/`](results/v1). V2 artefacts are under
+[`results/v2/`](results/v2). Nothing in V2 rewrites V1.
+
+| Comparison | V1 | V2 (five new splits) |
+|---|---|---|
+| Imputation under missingness | +0.041 F1 at 20% | +0.065 mean, 5/5 positive |
+| Clipping under noise | −0.056 F1 at 20% | −0.039 mean, 2 up / 3 down |
+| Clipping on clean data | −0.014 F1 | +0.010 mean, 3 up / 1 down / 1 flat |
+
+## Four figures
+
+**Does the direction survive new splits?**
+
+![Split robustness](results/v2/figures/v2_fig06_split_robustness.png)
+
+**Which step does what?**
+
+![Remediation ablation](results/v2/figures/v2_fig07_ablation.png)
+
+**Matched effects, one dot per corrupted dataset**
+
+![Matched remediation effects](results/v2/figures/v2_fig05_matched_remediation.png)
+
+**Physical consistency changes the corruption**
+
+![Physical consistency](results/v2/figures/v2_fig09_physical_consistency.png)
+
+## Why the negative result matters
+
+Measurement noise does not produce a handful of extreme outliers. It shifts every value a
+little. IQR clipping targets the first shape of problem and not the second, and the values it
+removes sit in the tails, where failure precursors like high torque and long tool wear live.
+That is a plausible mechanism and the ablation is consistent with it, but the across-split
+result shows the size of the effect is not stable. The project reports both.
 
 ## Dataset
 
-[AI4I 2020 Predictive Maintenance Dataset](https://archive.ics.uci.edu/dataset/601/ai4i),
-UCI Machine Learning Repository, 10,000 synthetic industrial records, 14 columns.
+[AI4I 2020 Predictive Maintenance Dataset](https://archive.ics.uci.edu/dataset/601/ai4i), UCI
+Machine Learning Repository, DOI [10.24432/C5HS5C](https://doi.org/10.24432/C5HS5C), CC BY 4.0.
 
-| | |
-|---|---|
-| Target | `Machine failure` (339 positives, 3.39%) |
-| Model inputs | 5 numeric sensors + product type (one-hot) |
-| Excluded | `UDI`, `Product ID`, and five failure-mode flags (`TWF`, `HDF`, `PWF`, `OSF`, `RNF`) |
-| License | CC BY 4.0, DOI [10.24432/C5HS5C](https://doi.org/10.24432/C5HS5C) |
-| Missing values | none in the published file; all damage in this study is injected |
-| Duplicate rows | none |
+- 10,000 rows × 14 columns, no missing values and no duplicate records.
+- Target: `Machine failure`, 339 positives (3.39%).
+- Model inputs: 5 numeric sensors + one-hot product type.
+- Excluded: `UDI`, `Product ID`, and `TWF`, `HDF`, `PWF`, `OSF`, `RNF`.
+- The failure-mode flags reconstruct the target in 9,973 of 10,000 rows. The 27 exceptions are
+  counted, not explained away.
+- Not redistributed: `src/data_loader.py` downloads it and verifies SHA-256.
 
-The failure-mode flags are excluded because they are recorded only when a failure occurs.
-They reconstruct the target in 9,973 of 10,000 records, so leaving them in would hand the
-model the answer. The full audit, including the 27 disagreements, is in
-[`docs/data_dictionary.md`](docs/data_dictionary.md).
-
-## Design
-
-```
-                    raw AI4I data (10,000 rows)
-                              |
-                 stratified 80/20 split, seed 42
-                    /                     \
-          8,000 train rows            2,000 test rows
-                              |        (never corrupted,
-                              |         never imputed)
-             +----------------+----------------+
-             |                                 |
-      Experiment A                       Experiment B
-      clean features               inject missing cells / noise
-             |                                 |
-             |                       +---------+---------+
-             |                       |                   |
-             |                B: model as-is      Experiment C
-             |                (native NaN)        median imputation
-             |                                   + IQR clipping
-             |                                   (fit on B only)
-             |                       |                   |
-             +-----------+-----------+---------+---------+
-                         |
-              same model, same threshold,
-              same 2,000-row test set
-                         |
-                  metrics + figures
-```
-
-| Condition | Training data | Purpose |
-|---|---|---|
-| **A** | Original features | Reference |
-| **B** | Corrupted features (5%, 10%, 20%) | Cost of damage |
-| **C** | The same corrupted features, cleaned | Effect of remediation |
-
-Corruption is applied to training data only, and each condition is repeated with five
-corruption seeds. The model, threshold, split and test set never change. Missingness is
-defined as a fraction of numeric cells; noise is defined as a magnitude relative to each
-feature's standard deviation. Those are different quantities and are never conflated.
-
-## Key findings
-
-1. **Damage reduces performance, in both mechanisms.** F1 falls from 0.614 on clean data
-   to 0.359 with 20% of training cells missing and to 0.350 with noise at 20% of each
-   feature's standard deviation. Recall falls from 0.456 to roughly 0.22.
-2. **Median imputation helps when values are missing, and more so as damage grows.** F1
-   rises from 0.359 to 0.400 at 20% missing and from 0.495 to 0.520 at 10%. At 5% the
-   effect is inside seed-to-seed variation.
-3. **IQR clipping does not repair measurement noise.** It lowers F1 at every noise level,
-   from 0.564 to 0.545 at 5% and from 0.350 to 0.294 at 20%. Thirteen of fifteen matched
-   pairs move in the negative direction.
-4. **The cleaning pipeline has a cost even on clean data.** Applying it to undamaged
-   training data clips 387 values and lowers F1 from 0.614 to 0.600. Clipping removes tail
-   values, and the tails contain much of the failure signal.
-5. **Accuracy hides all of this.** Accuracy stays between 0.971 and 0.981 across
-   conditions whose F1 ranges from 0.294 to 0.614. A trivial "never fail" model already
-   scores 0.966.
-
-The practical lesson is that cleaning is not a single action with a known sign. A
-treatment helps when it matches the shape of the damage.
-
-## Results
-
-Mean over five corruption seeds. Experiment A is deterministic.
-
-| Condition | Accuracy | Precision | Recall | F1 | ROC-AUC | Avg. precision |
-|---|---|---|---|---|---|---|
-| A · original | 0.9805 | 0.9394 | 0.4559 | **0.6139** | 0.9657 | 0.7803 |
-| A + clipping (diagnostic) | 0.9800 | 0.9375 | 0.4412 | 0.6000 | 0.9690 | 0.7777 |
-| B · missing 5% | 0.9784 | 0.8875 | 0.4176 | 0.5673 | 0.9631 | 0.7574 |
-| B · missing 10% | 0.9765 | 0.9202 | 0.3382 | 0.4945 | 0.9631 | 0.7492 |
-| B · missing 20% | 0.9726 | 0.8831 | 0.2265 | 0.3594 | 0.9629 | 0.6970 |
-| C · missing 5% | 0.9783 | 0.8857 | 0.4147 | 0.5646 | 0.9639 | 0.7540 |
-| C · missing 10% | 0.9770 | 0.8925 | 0.3676 | 0.5204 | 0.9632 | 0.7396 |
-| C · missing 20% | 0.9732 | 0.8372 | 0.2647 | 0.4001 | 0.9604 | 0.6938 |
-| B · noise 5% | 0.9786 | 0.9150 | 0.4088 | 0.5643 | 0.9645 | 0.7627 |
-| B · noise 10% | 0.9761 | 0.9060 | 0.3324 | 0.4856 | 0.9670 | 0.7488 |
-| B · noise 20% | 0.9725 | 0.8944 | 0.2176 | 0.3499 | 0.9563 | 0.6471 |
-| C · noise 5% | 0.9778 | 0.9002 | 0.3912 | 0.5445 | 0.9671 | 0.7556 |
-| C · noise 10% | 0.9752 | 0.8979 | 0.3059 | 0.4559 | 0.9659 | 0.7387 |
-| C · noise 20% | 0.9712 | 0.8810 | 0.1765 | 0.2939 | 0.9583 | 0.6297 |
-| B · combined 10% | 0.9737 | 0.9201 | 0.2500 | 0.3919 | 0.9632 | 0.7267 |
-| C · combined 10% | 0.9740 | 0.8931 | 0.2676 | 0.4114 | 0.9643 | 0.7003 |
-
-### Imputation recovers part of the loss from missing cells
-
-![F1 across missingness levels](results/v1/figures/fig07_missingness.png)
-
-### Clipping does not recover the loss from noise
-
-![F1 across noise levels](results/v1/figures/fig08_noise.png)
-
-### The cleaning pipeline costs something even on clean data
-
-![Clipping diagnostic](results/v1/figures/fig11_clipping_diagnostic.png)
-
-More figures: [`results/v1/figures/`](results/figures).
-
-## Installation
-
-Requires Python 3.11 (pinned in `.python-version`).
+## Reproduce
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-.venv/bin/python -m src.check_environment          # versions, folders, dataset hash
+.venv/bin/pip install -r requirements.txt      # direct dependencies
+# or, for the exact environment used here (107 pinned packages):
+# .venv/bin/pip install -r requirements-lock.txt
+.venv/bin/python -m src.data_loader
+
+# V1 (writes to a separate folder, does not overwrite the archive)
+.venv/bin/python -m src.run_experiments --out-dir results/repro_v1
+
+# V2 suite, ~7 minutes
+.venv/bin/python -m src.run_v2
+
+# tests (125 checks)
+.venv/bin/python -m unittest discover -s tests -t .
+
+# notebooks, from a clean kernel
+.venv/bin/jupyter nbconvert --to notebook --execute --inplace notebooks/0*.ipynb
 ```
 
-## Reproduction
+A smoke version of V2 runs in about a minute:
 
 ```bash
-# 1. dataset (downloads from UCI and verifies SHA-256)
-python -m src.data_loader
-
-# 2. full experiment suite: A, B, C, figures, CSV/JSON results (~4 minutes)
-python -m src.run_experiments
-
-# 3. fast smoke run into results/smoke/ (never overwrites real results)
-python -m src.run_experiments --smoke
-
-# 4. tests (65 tests; result-file tests skip until step 2 has run)
-python -m unittest discover -s tests -t .
-
-# 5. notebooks, in order, from a clean kernel
-jupyter nbconvert --to notebook --execute --inplace notebooks/0*.ipynb
+.venv/bin/python -m src.run_v2 --smoke
 ```
 
-Running the suite twice produced identical metrics (maximum absolute difference 0.0);
-only training times differed. Details in
-[`docs/methodology.md`](docs/methodology.md).
+The V2 suite records its source commit, environment, dataset checksum, split seeds, corruption
+seeds and model configuration in `results/v2/run_metadata.json`.
 
-## Repository structure
+## Repository
 
 ```
 data-first/
-├── data/
-│   ├── raw/                  # downloaded dataset (gitignored)
-│   ├── processed/            # split indices (gitignored)
-│   └── README.md
-├── notebooks/
-│   ├── 01_data_exploration.ipynb
-│   ├── 02_baseline_model.ipynb
-│   ├── 03_data_corruption.ipynb
-│   ├── 04_data_cleaning.ipynb
-│   └── 05_comparative_analysis.ipynb
+├── data/                     dataset and split indices (gitignored)
+├── notebooks/                01–05, executed, documenting V1
 ├── src/
-│   ├── config.py             # features, seeds, split, hyperparameters
-│   ├── data_loader.py        # download, checksum, schema, split
-│   ├── preprocessing.py      # encoding + cleaning pipeline
-│   ├── corruption.py         # missingness and noise
-│   ├── evaluation.py         # model and metrics
-│   ├── visualization.py      # all 11 figures
-│   ├── run_experiments.py    # the single reproduction command
+│   ├── config.py             features, seeds, split, hyperparameters, V1/V2 paths
+│   ├── data_loader.py        download, checksum, schema, splits
+│   ├── preprocessing.py      encoding, imputation, clipping
+│   ├── corruption.py         missingness, independent and coupled noise
+│   ├── evaluation.py         model and metrics
+│   ├── baselines.py          majority-class baseline
+│   ├── ablation.py           2×2 remediation ablation
+│   ├── robustness.py         five additional splits
+│   ├── physics.py            physical consistency diagnostics
+│   ├── thresholds.py         training-only threshold selection
+│   ├── statistics.py         descriptive summaries and bootstrap intervals
+│   ├── visualization.py      V1 figures
+│   ├── v2_visualization.py   V2 figures
+│   ├── run_experiments.py    V1 suite
+│   ├── run_v2.py             V2 suite
 │   └── check_environment.py
 ├── results/
-│   ├── figures/              # PNG + SVG
-│   ├── experiment_results.csv
-│   ├── summary_metrics.csv
-│   ├── paired_differences.csv
-│   ├── reference_predictions.csv
-│   └── run_metadata.json
-├── tests/                    # 65 unittest checks
-├── references/
-│   ├── literature_review.md
-│   └── bibliography.bib
+│   ├── v1/                   frozen V1 artefacts and figures
+│   └── v2/                   V2 tables, metadata and figures
+├── tests/                    125 unittest checks
+├── references/               literature review and bibliography
 ├── docs/
-│   ├── methodology.md
+│   ├── technical_report.md   full report, V1 and V2
+│   ├── methodology.md        design decisions and corrections
+│   ├── v1_v2_audit.md        independent audit of V1
+│   ├── hypotheses_v2.md      pre-registered hypotheses and analysis plan
 │   ├── data_dictionary.md
-│   ├── technical_report.md
+│   ├── reviewer_simulation.md
 │   ├── project_walkthrough.md
+│   ├── LEARN_DATAFIRST.md    fifty defence questions with answers
 │   ├── learning_journal.md
 │   ├── linkedin_article.md
 │   ├── linkedin_post.md
 │   └── publication_checklist.md
-├── README.md
-├── requirements.txt
-├── LICENSE
-└── .python-version
+├── README.md  ·  requirements.txt  ·  requirements-lock.txt  ·  LICENSE
 ```
 
 ## Documentation
 
-| Document | Contents |
+| Document | What it answers |
 |---|---|
-| [`docs/technical_report.md`](docs/technical_report.md) | Full report: abstract, method, results, discussion, limitations |
-| [`docs/methodology.md`](docs/methodology.md) | Every design decision, with its reason and known limitation |
-| [`docs/data_dictionary.md`](docs/data_dictionary.md) | Columns, roles, observed statistics, leakage audit |
-| [`references/literature_review.md`](references/literature_review.md) | Anchor paper and supporting literature, with verified citations |
-| [`docs/project_walkthrough.md`](docs/project_walkthrough.md) | Learning curriculum and 38 project-defense questions |
-| [`docs/learning_journal.md`](docs/learning_journal.md) | Running notes per development phase |
+| [Technical report](docs/technical_report.md) | Full method, results, discussion, limitations |
+| [Methodology](docs/methodology.md) | Why each design decision was made, and what changed in V2 |
+| [V1 audit](docs/v1_v2_audit.md) | Independent check of the first implementation |
+| [Hypotheses](docs/hypotheses_v2.md) | What was predicted before V2, and what would falsify it |
+| [Reviewer simulation](docs/reviewer_simulation.md) | Twenty issues, their severity and resolution |
+| [Data dictionary](docs/data_dictionary.md) | Every column, role and measured statistic |
+| [Literature review](references/literature_review.md) | Anchor paper and supporting work, citations verified |
+| [Learning path](docs/LEARN_DATAFIRST.md) | Concepts, fifty defence questions, three explanations |
 
 ## Related work
 
 Alam, F. F., & Shehu, A. (2022). *Data Size and Quality Matter: Generating
-Physically-Realistic Distance Maps of Protein Tertiary Structures.* Biomolecules, 12(7),
-908. https://doi.org/10.3390/biom12070908
+Physically-Realistic Distance Maps of Protein Tertiary Structures.* Biomolecules, 12(7), 908.
+https://doi.org/10.3390/biom12070908
 
-That paper studies how training-set quality, size and composition affect a generative
-model of protein structures. It motivated the way this project treats data quality as an
-experimental variable and expects effects to be metric-specific. The relationship is
-methodological: different domain, different model class, different evaluation target, and
-no collaboration with or supervision by its authors.
+The paper varies training-set quality, size and composition for a generative model of protein
+structure, and finds metric-specific effects. This project borrows the framing for tabular
+classification: data quality as an experimental variable, effects checked against more than one
+metric. It is not a reproduction, and no supervision, collaboration or affiliation is claimed.
 
 ## Limitations
 
-- Synthetic data, with cleaner relationships than real plant records.
-- Simulated corruption: missingness is MCAR by construction, while real sensor loss is
-  often MAR or MNAR.
-- Noise is added independently per feature, which breaks the physical temperature and
-  power relationships.
-- One model family, one split, five corruption seeds. No statistical significance is
-  claimed; the reported spread describes sensitivity to simulated damage.
+- Synthetic data and simulated corruption. Missingness is MCAR; real sensor loss is often MAR
+  or MNAR and clustered.
+- No validated noise model. Independent noise breaks physical relationships; the coupled
+  mechanism preserves them at approximately matched magnitude but is not calibrated to a sensor.
+- One model family, with `balanced_subsample` fixed. Absolute metrics depend on that choice.
+- Five splits and five seeds of one dataset are repeated designs, not independent populations.
+  No significance tests are performed.
 - 68 test failures, so metrics move in steps of about 1.5 percentage points.
-- The cleaning pipeline is a baseline (median imputation, 1.5×IQR clipping), not a
-  state-of-the-art method.
-- The test set is left untransformed, isolating the training-data effect from the effect of
-  an inference-time pipeline.
+- The test set is never transformed, isolating the training-data effect from deployment-time
+  preprocessing.
 
-## Future directions
+## License and attribution
 
-Repeated splits and interval estimates; comparison with k-NN and iterative imputation;
-coupled noise that preserves physical relationships; error applied at test time; structured
-missingness; a second model family; and cost-sensitive evaluation with explicit weights for
-missed failures and false alarms.
+Code, notebooks and analysis: MIT, see [LICENSE](LICENSE).
 
-## Attribution and license
+Dataset: AI4I 2020 Predictive Maintenance Dataset, UCI Machine Learning Repository, CC BY 4.0,
+https://doi.org/10.24432/C5HS5C.
 
-Code, notebooks and analysis: MIT, see [`LICENSE`](LICENSE).
+## AI-assisted development
 
-Dataset: AI4I 2020 Predictive Maintenance Dataset, UCI Machine Learning Repository,
-CC BY 4.0, https://doi.org/10.24432/C5HS5C. Not redistributed here; the loader fetches it
-from the official archive.
-
-Implementation of this study was developed with AI assistance, with the experimental design,
-interpretation and review responsibilities retained by the author. The learning phase, in
-which the methods are studied and defended, follows the project.
+Implementation, experiment scaffolding and drafting were developed with AI assistance. The
+author retains responsibility for the design, the interpretation and the review, and the
+learning phase follows the project. Claims of personal understanding in the LinkedIn drafts
+remain provisional until that phase is complete.
 
 ---
 
-*Prepared by Saketh Donepudi, 2026. This is an independent study and is not affiliated with
-or supervised by the University of Maryland or the authors of any cited work.*
+*Saketh Donepudi, 2026. Independent study. Not affiliated with or supervised by the University
+of Maryland or the authors of any cited work.*
