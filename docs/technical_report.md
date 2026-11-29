@@ -451,7 +451,10 @@ resolution limit.
    Industries (AI4I)*, 89–93. https://doi.org/10.1109/AI4I49448.2020.00023
 7. Matzka, S. (2020). *AI4I 2020 Predictive Maintenance Dataset*. UCI Machine Learning
    Repository. https://doi.org/10.24432/C5HS5C
-8. Pedregosa, F., et al. (2011). Scikit-learn: Machine Learning in Python. *Journal of Machine
+8. Gupta, N., Mujumdar, S., Patel, H., Masuda, S., Panwar, N., Bandyopadhyay, S., Mehta, S.,
+   Guttula, S., Afzal, S., Mittal, R. S., & Munigala, V. (2021). Data Quality for Machine
+   Learning Tasks. *KDD 2021 Tutorial*. https://doi.org/10.1145/3447548.3470817
+9. Pedregosa, F., et al. (2011). Scikit-learn: Machine Learning in Python. *Journal of Machine
    Learning Research*, 12, 2825–2830.
 
 ## 16. Reproducibility

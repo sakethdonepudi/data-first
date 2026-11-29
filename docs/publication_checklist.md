@@ -61,14 +61,32 @@ LinkedIn. Publication requires the author's explicit approval.
 | V1 smoke and full runs | Done | `results/v1/` |
 | V2 smoke run | Done | reduced suite executed before the full run |
 | V2 full run | Done | `results/v2/`, 64 ablation + 50 robustness runs |
-| Notebooks 01–05 executed from clean kernels | Done | outputs stored |
+| Notebooks 01–06 executed from clean kernels | Done | outputs stored |
 | V1 figures retained | Done | `results/v1/figures/` |
 | V2 figures generated | Done | nine figures, PNG and SVG |
 | Automated tests executed | Done | 125 tests, all passing |
 | Reproducibility check | Done | see Section 6 |
 | PDF report | Done | `docs/technical_report.pdf`, pandoc + typst |
 
-## 5. Documentation
+## 5. Citation verification
+
+| Reference | Verified how | Status |
+|---|---|---|
+| Alam & Shehu 2022, 10.3390/biom12070908 | Full text read from PMC9313347; DOI resolved | Verified |
+| Sambasivan et al. 2021, 10.1145/3411764.3445518 | Crossref metadata | Verified |
+| Jadhav et al. 2019, 10.1080/08839514.2019.1637138 | Crossref metadata | Verified |
+| Saito & Rehmsmeier 2015, 10.1371/journal.pone.0118432 | Crossref metadata | Verified |
+| Matzka 2020 conference paper, 10.1109/AI4I49448.2020.00023 | Crossref metadata | Verified |
+| Matzka 2020 dataset, 10.24432/C5HS5C | UCI dataset page | Verified |
+| Gupta et al. 2021, 10.1145/3447548.3470817 | Crossref metadata and IBM Research page | Verified |
+| Little & Rubin 2019 | Standard reference; book, no DOI | Verified bibliographically |
+| Pedregosa et al. 2011 | Standard reference; JMLR page | Verified |
+
+Dr. Alam's current position was checked against UMD department and program pages. The paper
+itself lists George Mason University, where the research was done in 2022. The distinction is
+stated in the literature review, and no supervision or affiliation is implied.
+
+## 6. Documentation
 
 | Item | Status |
 |---|---|
@@ -87,7 +105,7 @@ LinkedIn. Publication requires the author's explicit approval.
 | LinkedIn post draft | Done, pending author review |
 | Limitations and negative results | Done |
 
-## 6. Reproducibility
+## 7. Reproducibility
 
 | Item | Status | Notes |
 |---|---|---|
@@ -102,7 +120,7 @@ LinkedIn. Publication requires the author's explicit approval.
 | V1 reproduction does not overwrite the archive | Done | `--out-dir results/repro_v1` |
 | Notebook execution commands documented | Done | README and report |
 
-## 7. Publication hygiene
+## 8. Publication hygiene
 
 | Item | Status |
 |---|---|
@@ -115,7 +133,7 @@ LinkedIn. Publication requires the author's explicit approval.
 | No fabricated affiliation or supervision | Done |
 | AI assistance acknowledged | Done |
 
-## 8. Pending author actions
+## 9. Pending author actions
 
 1. Read `docs/technical_report.md` end to end and correct anything that does not match your
    own account.
@@ -124,7 +142,7 @@ LinkedIn. Publication requires the author's explicit approval.
 4. Decide whether the learning journal should be public in its current form.
 5. Approve the push. No remote changes have been made.
 
-## 9. Known issues carried forward
+## 10. Known issues carried forward
 
 | Issue | Impact | Handling |
 |---|---|---|

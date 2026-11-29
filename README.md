@@ -150,7 +150,7 @@ seeds and model configuration in `results/v2/run_metadata.json`.
 ```
 data-first/
 ├── data/                     dataset and split indices (gitignored)
-├── notebooks/                01–05, executed, documenting V1
+├── notebooks/                01–06, executed, documenting V1 and V2
 ├── src/
 │   ├── config.py             features, seeds, split, hyperparameters, V1/V2 paths
 │   ├── data_loader.py        download, checksum, schema, splits

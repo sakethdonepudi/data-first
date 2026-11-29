@@ -83,7 +83,7 @@ evaluation.
   `results/v2/run_metadata.json`.
 - A second full V2 run reproduced every metric exactly (worst absolute difference reported in
   the final report).
-- All five notebooks executed from clean kernels with stored outputs.
+- All six notebooks executed from clean kernels with stored outputs.
 - V1 is frozen and separately reproducible without overwriting it.
 
 **Deductions**

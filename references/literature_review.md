@@ -147,6 +147,21 @@ under-resourced relative to modelling, and its failures surface far from their c
 DATAFIRST is a controlled, small-scale demonstration of the same principle, with the
 advantage that the damage is measurable.
 
+### Data-centric AI and data quality assessment
+
+Gupta, N., Mujumdar, S., Patel, H., Masuda, S., Panwar, N., Bandyopadhyay, S., Mehta, S.,
+Guttula, S., Afzal, S., Mittal, R. S., & Munigala, V. (2021). *Data Quality for Machine
+Learning Tasks.* KDD 2021 Tutorial. https://doi.org/10.1145/3447548.3470817
+
+An IBM Research tutorial that surveys data quality assessment and remediation for machine
+learning across structured, unstructured and spatio-temporal data. Its framing is the closest
+match to this project's premise: modelling effort has historically outweighed data effort, and
+assessing quality with explicit metrics is a prerequisite for choosing a remediation. It is a
+tutorial rather than a primary empirical study, so it is cited for the framing and the taxonomy
+of quality problems, not for numerical findings. DATAFIRST is a small controlled instance of
+the kind of assessment the tutorial describes: define the defect, measure it, treat it, and
+check whether the treatment helped.
+
 ### Missing-data treatment
 
 Jadhav, A., Pramod, D., & Ramanathan, K. (2019). *Comparison of Performance of Data
@@ -248,7 +263,10 @@ beneficial.
 6. Matzka, S. (2020). Explainable Artificial Intelligence for Predictive Maintenance
    Applications. *2020 Third International Conference on Artificial Intelligence for
    Industries (AI4I)*, 89–93. https://doi.org/10.1109/AI4I49448.2020.00023
-7. Pedregosa, F., et al. (2011). Scikit-learn: Machine Learning in Python. *Journal of
+7. Gupta, N., Mujumdar, S., Patel, H., Masuda, S., Panwar, N., Bandyopadhyay, S., Mehta, S.,
+   Guttula, S., Afzal, S., Mittal, R. S., & Munigala, V. (2021). Data Quality for Machine
+   Learning Tasks. *KDD 2021 Tutorial*. https://doi.org/10.1145/3447548.3470817
+8. Pedregosa, F., et al. (2011). Scikit-learn: Machine Learning in Python. *Journal of
    Machine Learning Research*, 12, 2825–2830.
 
 All DOIs above were resolved during preparation. The Alam and Shehu paper was read in
